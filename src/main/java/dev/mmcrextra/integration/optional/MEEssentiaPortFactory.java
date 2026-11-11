@@ -1,0 +1,1 @@
+package dev.mmcrextra.integration.optional; public final class MEEssentiaPortFactory {public static dev.mmcrextra.integration.CorePortEntity create(net.minecraft.core.BlockPos p,net.minecraft.world.level.block.state.BlockState s,dev.mmcrextra.integration.CorePortKind k){return new dev.mmcrextra.integration.me.MEEssentiaPort(p,s,k);}}

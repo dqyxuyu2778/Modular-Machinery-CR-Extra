@@ -1,0 +1,117 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#apothic_enchanting:basic_skulls",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:basic_bookshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:beeshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:blazing_hellshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:crystal_seashelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:deepshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:dormant_deepshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:draconic_endshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:echoing_deepshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:echoing_sculkshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:endshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:glowing_hellshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:heart_seashelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:hellshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:infused_hellshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:infused_seashelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:melonshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:pearl_endshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:seashelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:sightshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:sightshelf_t2",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:soul_touched_deepshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:soul_touched_sculkshelf",
+      "required": false
+    },
+    {
+      "id": "apothic_enchanting:stoneshelf",
+      "required": false
+    },
+    {
+      "id": "minecraft:amethyst_cluster",
+      "required": false
+    },
+    {
+      "id": "minecraft:bookshelf",
+      "required": false
+    },
+    {
+      "id": "minecraft:wither_skeleton_skull",
+      "required": false
+    },
+    {
+      "id": "minecraft:wither_skeleton_wall_skull",
+      "required": false
+    }
+  ]
+}

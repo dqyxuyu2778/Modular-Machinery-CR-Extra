@@ -1,0 +1,16 @@
+/.gradle/
+/build/
+/dist/
+/verification/
+/src/probe/
+/AGENTS.md
+/.idea/
+/.vscode/
+/run/
+/logs/
+/local.properties
+/gradle-user-home/
+*.log
+*.hprof
+.env
+.env.*

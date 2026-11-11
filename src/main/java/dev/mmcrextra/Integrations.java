@@ -1,0 +1,30 @@
+package dev.mmcrextra;
+import net.neoforged.fml.ModList;
+import dev.mmcrextra.integration.*;
+public final class Integrations {
+ public static boolean has(String... ids){for(String id:ids)if(!ModList.get().isLoaded(id))return false;return true;}
+ public static boolean enabled(CorePortKind k){return switch(k){
+  case BIOME_SENSOR->true;
+  case ESSENTIA_INPUT,ESSENTIA_OUTPUT->has("thaumaturge");
+  case ME_ESSENTIA_INPUT,ME_ESSENTIA_OUTPUT->has("ae2","thaumaturge","thaumicenergistics_ce");
+  case ME_LUMEN_INPUT->has("ae2","astralsorcery","appliedas");
+  case RADIATION_SENSOR->has("nuclearcraftneohaul");
+  case SPELL_OUTPUT,CONTINUOUS_SPELL_OUTPUT->has("irons_spellbooks");
+  case SPIRITUS_INPUT->has("neovitae");
+  case APOTHEOSIS_SENSOR->has("apothic_enchanting");
+ };}
+ public static boolean family(String name){return java.util.Arrays.stream(CorePortKind.values()).anyMatch(k->k.family().equals(name)&&enabled(k));}
+ public static CorePortEntity create(net.minecraft.core.BlockPos p,net.minecraft.world.level.block.state.BlockState s,CorePortKind k){
+  if(!enabled(k))throw new IllegalStateException("Disabled integration "+k);
+  return switch(k){
+   case ME_ESSENTIA_INPUT,ME_ESSENTIA_OUTPUT->dev.mmcrextra.integration.optional.MEEssentiaPortFactory.create(p,s,k);
+   case ME_LUMEN_INPUT->dev.mmcrextra.integration.optional.MECorePortEntityFactory.create(p,s,k);
+   case ESSENTIA_INPUT,ESSENTIA_OUTPUT->dev.mmcrextra.integration.optional.EssentiaPortFactory.create(p,s,k);
+   case RADIATION_SENSOR->dev.mmcrextra.integration.optional.RadiationPortFactory.create(p,s,k);
+   case SPELL_OUTPUT,CONTINUOUS_SPELL_OUTPUT->dev.mmcrextra.integration.optional.SpellPortFactory.create(p,s,k);
+   case SPIRITUS_INPUT->dev.mmcrextra.integration.optional.SpiritusPortFactory.create(p,s,k);
+   case APOTHEOSIS_SENSOR->dev.mmcrextra.integration.optional.ApotheosisPortFactory.create(p,s,k);
+   default->new CorePortEntity(p,s,k);
+  };
+ }
+}

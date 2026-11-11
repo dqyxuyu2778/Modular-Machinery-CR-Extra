@@ -1,0 +1,7 @@
+{
+  "jade.mmcr_extra.current_machine_attributes": "当前机械属性：",
+  "jei.mmcr_extra.condition.biome": "群系条件：%s",
+  "jei.mmcr_extra.condition.radiation_min": "辐射条件：≥ %s",
+  "jei.mmcr_extra.condition.radiation_max": "辐射条件：≤ %s",
+  "jei.mmcr_extra.condition.radiation_range": "辐射条件：%s ～ %s"
+}

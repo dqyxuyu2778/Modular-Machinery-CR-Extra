@@ -1,0 +1,39 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+version = '0.1.3'
+group = 'dev.mmcrextra'
+base { archivesName = 'Modular-Machinery-CR-Extra-1.21.1' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
+repositories { mavenCentral() }
+neoForge {
+    version = '21.1.265'
+    mods { mmcr_extra { sourceSet sourceSets.main } }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+// Integration testing uses the installed production pack via tools/launch.ps1.
+// Do not add a reduced-mod development client as the acceptance environment.
+tasks.register('deployToPack', Copy) {
+    dependsOn tasks.named('jar')
+    doFirst {
+        def pidFile = file('../Echoes of the Past-Origin Zero 0.0.1/game-process-id.txt')
+        if (pidFile.exists()) {
+            def process = ProcessHandle.of(pidFile.text.trim().toLong()).orElse(null)
+            if (process != null && process.isAlive()) {
+                throw new GradleException('Close the running EOTP game manually before deploying a new build.')
+            }
+        }
+    }
+    from tasks.named('jar')
+    into '../Echoes of the Past-Origin Zero 0.0.1/mods'
+}
+
+// EOTP integration dependencies: original mod JARs are read-only compile inputs.
+def integrationModsDir = providers.gradleProperty('modsDir').orElse(providers.environmentVariable('MMCR_EXTRA_MODS_DIR')).getOrElse('../Echoes of the Past-Origin Zero 0.0.1/mods')
+dependencies {
+    compileOnly fileTree(dir: integrationModsDir, include: ['*appliedenergistics2-*', 'neoecoae-*', 'appliedas-*', 'thaumicenergistics_ce-*', '*SingularityIteration-*', 'mmcr-*', 'thaumaturge-*', 'nuclearcraftneohaul-*', '*irons_spellbooks-*', '*jei-1.21.1-*', 'ae2jeiintegration-*', '*AstralSorcery-*', '*Jade-1.21.1-*', 'Applied-Effect-*', '*ars_nouveau-*', 'neovitae-*', '*ApothicEnchanting-*', 'Placebo-*'])
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }

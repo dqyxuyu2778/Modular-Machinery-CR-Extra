@@ -1,0 +1,27 @@
+package dev.mmcrextra;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.registries.*;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+@Mod(MMCRExtra.MOD_ID)
+public final class MMCRExtra {
+ public static final String MOD_ID="mmcr_extra";
+ // Retain the shipped identifiers and NBT: existing worlds, recipes and encoded patterns remain valid.
+ public static final String CONTENT_NAMESPACE="eotp_core";
+ public static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(CONTENT_NAMESPACE,path);}
+ public static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CONTENT_NAMESPACE);
+ public static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(CONTENT_NAMESPACE);
+ public static final DeferredRegister<BlockEntityType<?>> ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,CONTENT_NAMESPACE);
+ public static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,MOD_ID);
+ public static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,MOD_ID);
+ public MMCRExtra(IEventBus bus){
+  MissionContent.register(bus);
+  TABS.register("main",()->CreativeModeTab.builder().title(Component.translatable("itemGroup.mmcr_extra")).icon(()->MissionContent.PORT_ITEMS.get(dev.mmcrextra.integration.CorePortKind.BIOME_SENSOR).toStack()).displayItems((p,o)->MissionContent.PORT_ITEMS.values().forEach(i->o.accept(i.get()))).build());
+  ITEMS.register(bus);BLOCKS.register(bus);ENTITIES.register(bus);MENUS.register(bus);TABS.register(bus);
+ }
+}
