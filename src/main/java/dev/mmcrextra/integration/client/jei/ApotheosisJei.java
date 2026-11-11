@@ -20,7 +20,7 @@ public final class ApotheosisJei {
  private static final ChatFormatting[] STYLES={ChatFormatting.GREEN,ChatFormatting.RED,ChatFormatting.DARK_PURPLE};
  public static boolean applies(MachineRecipeDisplay recipe){return recipe.recipe().requirements().stream().anyMatch(ApotheosisRequirement.class::isInstance);}
  public static double[] range(MachineRecipeDisplay recipe,ApotheosisStat stat){double min=0,max=100;for(var requirement:recipe.recipe().requirements())if(requirement instanceof ApotheosisRequirement r&&r.stat()==stat){min=Math.max(min,r.minimum());max=Math.min(max,r.maximum());}return new double[]{min,max};}
- public static int top(MachineRecipeDisplay recipe,MachineRecipeLayout layout){return layout.informationTextY(recipe)-HEIGHT;}
+ public static int top(MachineRecipeDisplay recipe,MachineRecipeLayout layout){return layout.informationTextY(recipe)-HEIGHT-ExtraRecipeMetadata.radiationHeight(recipe);}
  public static void draw(MachineRecipeDisplay recipe,MachineRecipeLayout layout,GuiGraphics g){
   if(!applies(recipe))return;
   int y=top(recipe,layout);var texture=InfusionRecipeCategory.TEXTURES;

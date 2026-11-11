@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="mmcr_extra"
-version="0.1.3"
+version="0.1.5"
 displayName="Modular Machinery CR Extra"
 description="Optional native integrations and additional hatches for Modular Machinery CR. Independent of EOTP_core."
 [[mixins]]

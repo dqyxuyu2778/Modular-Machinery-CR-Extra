@@ -21,7 +21,6 @@
   "client": [
     "CorePortModelMixin",
     "CoreNativeUpgradePanelMixin",
-    "CoreRecipeConditionsMixin",
     "ExtraMetadataRecipePresentationMixin",
     "ExtraMetadataRecipeLayoutMixin",
     "ExtraMetadataRecipeDisplayMixin"

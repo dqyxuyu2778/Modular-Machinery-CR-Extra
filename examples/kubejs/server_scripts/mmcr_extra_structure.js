@@ -13,7 +13,9 @@ MMCREvents.server(event => {
     .pattern('KKKKK','K...K','K...K','K...K','KKKKK')
     .pattern('KKKKK','KUVWK','KXYZK','KDENK','KKKKK').controller('C')
     .set('K', api.anyOf(casing, port('spiritus_input',['neovitae']),
-      port('apotheosis_sensor',['apothic_enchanting']), api.tag('eotp_core:apotheosis_structure_blocks')))
+      port('apotheosis_sensor',['apothic_enchanting']), api.tag('eotp_core:apotheosis_structure_blocks'),
+      api.anyOfEnergyInput(), Platform.isLoaded('pneumaticcraft') ? api.anyOfAirInput() : casing,
+      Platform.isLoaded('create') ? api.anyOfStressInput() : casing, api.anyOfFluidInput()))
     .set('.', api.block('minecraft:air'))
     .set('U', api.anyOfFluidInput()).set('V', api.anyOfFluidOutput())
     .set('W', Platform.isLoaded('ars_nouveau') ? api.anyOfSourceInput() : casing)

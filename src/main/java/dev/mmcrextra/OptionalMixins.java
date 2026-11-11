@@ -8,8 +8,7 @@ public final class OptionalMixins implements IMixinConfigPlugin {
  public boolean shouldApplyMixin(String target,String mixin){String name=mixin.substring(mixin.lastIndexOf('.')+1);return switch(name){
   case "CoreInventoryFilterAccessor","CoreInterfaceMenuPolicyMixin","CorePatternInputMixin"->has("ae2");
   case "CorePatternEssentiaSupportMixin","CoreNativeUpgradePanelMixin"->has("ae2")&&has("thaumicenergistics_ce");
-  case "CoreRecipeConditionsMixin"->has("jei");
-  case "ExtraMetadataRecipePresentationMixin","ExtraMetadataRecipeLayoutMixin","ExtraMetadataRecipeDisplayMixin"->has("jei")&&(has("apothic_enchanting")||has("neovitae"));
+  case "ExtraMetadataRecipePresentationMixin","ExtraMetadataRecipeLayoutMixin","ExtraMetadataRecipeDisplayMixin"->has("jei");
   default->true;};}
  public void onLoad(String pkg){} public String getRefMapperConfig(){return null;}
  public void acceptTargets(Set<String> mine,Set<String> others){} public List<String> getMixins(){return null;}

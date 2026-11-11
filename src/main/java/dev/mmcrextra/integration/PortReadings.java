@@ -7,7 +7,7 @@ public final class PortReadings {
   switch(family){
    case "spiritus","apotheosis"->{String[] keys=family.equals("spiritus")?new String[]{"raw","ruina","nihilum","invictus","vindicta"}:new String[]{"eterna","arcana","quanta"};String prefix=family.equals("spiritus")?"spiritus.neovitae.":"gui.apothic_enchanting.enchant.";for(int i=0;i<Math.min(values.length,keys.length);i++)lines.add(Component.translatable(prefix+keys[i]).append(": "+values[i]));}
    case "biome"->lines.add(Component.translatable("gui.eotp_core.biome_count",details));
-   case "radiation"->lines.add(Component.translatable("gui.eotp_core.radiation",radiation));
+   case "radiation"->lines.add(dev.mmcrextra.integration.optional.RadiationPresentation.reading(radiation));
    case "spell"->{lines.add(Component.translatable("gui.eotp_core."+(amount>0?"casting":"ready")));lines.add(details.isEmpty()?Component.translatable("gui.eotp_core.spell_recipe"):Component.translatable("spell."+details.replace(':','.')));lines.add(Component.translatable("gui.eotp_core.cast_remaining",String.format(Locale.ROOT,"%.1f",amount/20.0)));}
    default->{lines.add(Component.translatable("gui.eotp_core.buffer",amount));if(!details.isEmpty())for(String value:values)lines.add(Component.literal(value));}
   }return List.copyOf(lines);

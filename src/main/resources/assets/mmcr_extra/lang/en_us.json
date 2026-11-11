@@ -3,5 +3,7 @@
   "jei.mmcr_extra.condition.biome": "Biome: %s",
   "jei.mmcr_extra.condition.radiation_min": "Radiation: ≥ %s",
   "jei.mmcr_extra.condition.radiation_max": "Radiation: ≤ %s",
-  "jei.mmcr_extra.condition.radiation_range": "Radiation: %s – %s"
+  "jei.mmcr_extra.condition.radiation_range": "Radiation: %s – %s",
+  "jei.mmcr_extra.biome.requirement": "Biome requirement",
+  "jei.mmcr_extra.biome.description": "The biome hatch's chunk must contain these biomes"
 }

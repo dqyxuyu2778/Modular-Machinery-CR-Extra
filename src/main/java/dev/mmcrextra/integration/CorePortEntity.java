@@ -46,7 +46,13 @@ public class CorePortEntity extends IOPortBlockEntity {
  @Override public void setRemoved(){casting.cancel();super.setRemoved();}
  @Override public void onChunkUnloaded(){casting.cancel();super.onChunkUnloaded();}
  public void openMenu(Player player){if(player instanceof net.minecraft.server.level.ServerPlayer p)p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,who)->new dev.mmcrextra.menu.PortMenu(id,inv,this),getBlockState().getBlock().getName()),worldPosition);}
- public List<net.minecraft.network.chat.Component> displayLines(){return PortReadings.lines(portKind.family(),details(),storedAmount(),radiation());}
+ public List<net.minecraft.network.chat.Component> displayLines(){
+  if(portKind==CorePortKind.BIOME_SENSOR){
+   var lines=new ArrayList<net.minecraft.network.chat.Component>();lines.add(net.minecraft.network.chat.Component.translatable("gui.eotp_core.biome_count",biomes.size()));
+   biomes.stream().sorted().forEach(id->lines.add(BiomeNames.name(id).copy().withStyle(s->s.withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,BiomeNames.name(id).copy().append("\n"+id))))));
+   return List.copyOf(lines);
+  }
+  return PortReadings.lines(portKind.family(),details(),storedAmount(),radiation());}
  @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider r){super.saveAdditional(tag,r);tag.putInt("CastLock",casting.remaining());}
  @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider r){super.loadAdditional(tag,r);casting.restoreLock(Math.clamp(tag.getInt("CastLock"),0,72000));}
 }
