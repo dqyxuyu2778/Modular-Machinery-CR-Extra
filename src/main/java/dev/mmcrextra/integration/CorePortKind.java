@@ -8,7 +8,11 @@ import cn.howxu.mmcr.util.IOType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import java.util.List;
 public enum CorePortKind implements IOPortKind {
+ SOUL_ENERGY_INPUT("soul_energy_input","soul_energy",false,false),METEOR_OUTPUT("meteor_output","meteor",true,false),
+ LUMEN_INPUT("lumen_input","lumen",false,false),ELEMENT_INPUT("element_input","element",false,false),EMBER_INPUT("ember_input","ember",false,false),
  BIOME_SENSOR("biome_sensor","biome",false,false),
+ WEATHER_SENSOR("weather_sensor","weather",false,false),DIMENSION_SENSOR("dimension_sensor","dimension",false,false),
+ MOON_PHASE_SENSOR("moon_phase_sensor","moon_phase",false,false),TIME_SENSOR("time_sensor","time",false,false),
  ESSENTIA_INPUT("essentia_input","essentia",false,false),ESSENTIA_OUTPUT("essentia_output","essentia",true,false),
  ME_ESSENTIA_INPUT("me_essentia_input","essentia",false,true),ME_ESSENTIA_OUTPUT("me_essentia_output","essentia",true,true),
  ME_LUMEN_INPUT("me_lumen_input","lumen",false,true),RADIATION_SENSOR("radiation_sensor","radiation",false,false),
@@ -19,9 +23,13 @@ public enum CorePortKind implements IOPortKind {
  CorePortKind(String name,String family,boolean output,boolean me){this.name=name;this.family=family;this.output=output;this.me=me;}
  @Override public String id(){return "mmcr_"+name;}
  public String family(){return family;}
- public CapabilityType capabilityType(){return new CapabilityType(MMCRExtra.id(family));}
+ public boolean worldSensor(){return this==WEATHER_SENSOR||this==DIMENSION_SENSOR||this==MOON_PHASE_SENSOR||this==TIME_SENSOR;}
+ public boolean nativeNamespace(){return this==SOUL_ENERGY_INPUT||this==METEOR_OUTPUT||worldSensor()||this==LUMEN_INPUT||this==ELEMENT_INPUT||this==EMBER_INPUT;}
+ public net.minecraft.resources.ResourceLocation resourceId(){return nativeNamespace()?MMCRExtra.extraId(id()):MMCRExtra.id(id());}
+ public net.minecraft.resources.ResourceLocation familyId(){return nativeNamespace()?MMCRExtra.extraId(family):MMCRExtra.id(family);}
+ public CapabilityType capabilityType(){return new CapabilityType(familyId());}
  @Override public IOType ioType(){return output?IOType.OUTPUT:IOType.INPUT;}
  @Override public BlockEntityType.BlockEntitySupplier<CorePortEntity> entityFactory(){return (p,s)->Integrations.create(p,s,this);}
- @Override public PortDefinition definition(){return PortDefinition.of(MMCRExtra.id(id()),new CapabilityBinding(capabilityType(),CapabilityDirections.of(ioType()),ctx->new CorePortCapability((CorePortEntity)ctx.host()),(binding,tier)->true));}
- @Override public List<PortFamilyDescriptor> families(){return List.of(new PortFamilyDescriptor(MMCRExtra.id(family),ioType(),0,List.of(id())));}
+ @Override public PortDefinition definition(){return PortDefinition.of(resourceId(),new CapabilityBinding(capabilityType(),CapabilityDirections.of(ioType()),ctx->new CorePortCapability((CorePortEntity)ctx.host()),(binding,tier)->true));}
+ @Override public List<PortFamilyDescriptor> families(){return List.of(new PortFamilyDescriptor(familyId(),ioType(),0,List.of(id())));}
 }

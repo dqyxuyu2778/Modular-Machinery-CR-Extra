@@ -14,3 +14,6 @@
 *.hprof
 .env
 .env.*
+
+# Original mod reference/decompilation inputs are local-only.
+/reference/

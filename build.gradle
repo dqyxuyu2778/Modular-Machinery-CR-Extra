@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.1.5'
+version = '0.1.9'
 group = 'dev.mmcrextra'
 base { archivesName = 'Modular-Machinery-CR-Extra-1.21.1' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
@@ -32,7 +32,7 @@ tasks.register('deployToPack', Copy) {
 // EOTP integration dependencies: original mod JARs are read-only compile inputs.
 def integrationModsDir = providers.gradleProperty('modsDir').orElse(providers.environmentVariable('MMCR_EXTRA_MODS_DIR')).getOrElse('../Echoes of the Past-Origin Zero 0.0.1/mods')
 dependencies {
-    compileOnly fileTree(dir: integrationModsDir, include: ['*appliedenergistics2-*', 'neoecoae-*', 'appliedas-*', 'thaumicenergistics_ce-*', '*SingularityIteration-*', 'mmcr-*', 'thaumaturge-*', 'nuclearcraftneohaul-*', '*irons_spellbooks-*', '*jei-1.21.1-*', 'ae2jeiintegration-*', '*AstralSorcery-*', '*Jade-1.21.1-*', 'Applied-Effect-*', '*ars_nouveau-*', 'neovitae-*', '*ApothicEnchanting-*', 'Placebo-*'])
+    compileOnly fileTree(dir: integrationModsDir, include: ['*appliedenergistics2-*', 'neoecoae-*', 'appliedas-*', 'thaumicenergistics_ce-*', '*SingularityIteration-*', 'mmcr-*', 'thaumaturge-*', 'nuclearcraftneohaul-*', '*irons_spellbooks-*', '*jei-1.21.1-*', 'ae2jeiintegration-*', '*AstralSorcery-*', '*Jade-1.21.1-*', 'Applied-Effect-*', '*ars_nouveau-*', 'neovitae-*', '*ApothicEnchanting-*', 'Placebo-*', '*elementalcraft-*', 'embers-reignited-*', '*goety-3.*'])
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

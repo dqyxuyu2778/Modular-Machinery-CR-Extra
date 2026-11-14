@@ -1,0 +1,50 @@
+{
+  "type": "mmcr:machine_recipe",
+  "recipe_pool": "mmcr_extra:world_sensor_example",
+  "tick_time": 100,
+  "requirements": [
+    {
+      "type": "minecraft:item",
+      "item": {
+        "item": "minecraft:cobblestone"
+      },
+      "count": 1
+    },
+    {
+      "type": "mmcr_extra:weather",
+      "values": [
+        "clear"
+      ]
+    },
+    {
+      "type": "mmcr_extra:dimension",
+      "values": [
+        "minecraft:overworld"
+      ]
+    },
+    {
+      "type": "mmcr_extra:moon_phase",
+      "values": [
+        "0",
+        "4"
+      ]
+    },
+    {
+      "type": "mmcr_extra:time",
+      "min": 0,
+      "max": 12000
+    },
+    {
+      "type": "eotp_core:biome",
+      "key": "minecraft:plains"
+    },
+    {
+      "type": "minecraft:item",
+      "io": "output",
+      "stack": {
+        "id": "minecraft:dirt",
+        "count": 1
+      }
+    }
+  ]
+}

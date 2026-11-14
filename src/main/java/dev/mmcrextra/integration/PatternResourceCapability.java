@@ -7,7 +7,7 @@ import cn.howxu.mmcr.api.capability.plan.*;
 import cn.howxu.mmcr.internal.capability.CapabilityFactories;
 import cn.howxu.mmcr.util.IOType;
 /** Uses the requesting CPU's owned material slots, never an independent copy. */
-public record PatternResourceCapability(GenericStackInv inventory,String family) implements CoreResourceAccess,PatternMaterial {
+public record PatternResourceCapability(GenericStackInv inventory,String family) implements CoreResourceAccess {
  public CapabilityType type(){return new CapabilityType(dev.mmcrextra.MMCRExtra.id(family));}
  public CapabilityDirections directions(){return CapabilityDirections.of(IOType.INPUT);}
  public CapabilityView view(){return CapabilityFactories.view(type(),directions());}

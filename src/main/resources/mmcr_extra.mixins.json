@@ -12,8 +12,7 @@
     "CoreMaterialScopeMixin",
     "CoreInventoryFilterAccessor",
     "CoreInterfaceMenuPolicyMixin",
-    "CorePatternEssentiaSupportMixin",
-    "CorePatternSensorAdmissionMixin"
+    "CorePatternEssentiaSupportMixin"
   ],
   "injectors": {
     "defaultRequire": 1

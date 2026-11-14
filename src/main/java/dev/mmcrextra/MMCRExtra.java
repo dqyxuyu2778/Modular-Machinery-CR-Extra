@@ -11,6 +11,10 @@ import net.neoforged.fml.common.Mod;
 @Mod(MMCRExtra.MOD_ID)
 public final class MMCRExtra {
  public static final String MOD_ID="mmcr_extra";
+ public static ResourceLocation extraId(String path){return ResourceLocation.fromNamespaceAndPath(MOD_ID,path);}
+ public static final DeferredRegister.Items EXTRA_ITEMS=DeferredRegister.createItems(MOD_ID);
+ public static final DeferredRegister.Blocks EXTRA_BLOCKS=DeferredRegister.createBlocks(MOD_ID);
+ public static final DeferredRegister<BlockEntityType<?>> EXTRA_ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,MOD_ID);
  // Retain the shipped identifiers and NBT: existing worlds, recipes and encoded patterns remain valid.
  public static final String CONTENT_NAMESPACE="eotp_core";
  public static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(CONTENT_NAMESPACE,path);}
@@ -22,6 +26,6 @@ public final class MMCRExtra {
  public MMCRExtra(IEventBus bus){
   MissionContent.register(bus);
   TABS.register("main",()->CreativeModeTab.builder().title(Component.translatable("itemGroup.mmcr_extra")).icon(()->MissionContent.PORT_ITEMS.get(dev.mmcrextra.integration.CorePortKind.BIOME_SENSOR).toStack()).displayItems((p,o)->MissionContent.PORT_ITEMS.values().forEach(i->o.accept(i.get()))).build());
-  ITEMS.register(bus);BLOCKS.register(bus);ENTITIES.register(bus);MENUS.register(bus);TABS.register(bus);
+  ITEMS.register(bus);BLOCKS.register(bus);ENTITIES.register(bus);EXTRA_ITEMS.register(bus);EXTRA_BLOCKS.register(bus);EXTRA_ENTITIES.register(bus);MENUS.register(bus);TABS.register(bus);
  }
 }

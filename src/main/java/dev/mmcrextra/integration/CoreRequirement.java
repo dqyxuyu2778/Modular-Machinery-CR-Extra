@@ -22,12 +22,13 @@ public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,Res
   Codec.STRING.listOf().optionalFieldOf("tags",List.of()).forGetter(CoreRequirement::tags)).apply(i,CoreRequirement::new));
  public CoreRequirement {
   tags=List.copyOf(tags);if(amount<1||amount>Integer.MAX_VALUE)throw new IllegalArgumentException("Invalid resource amount");String name=kind.getPath();
-  if(!kind.getNamespace().equals(MMCRExtra.CONTENT_NAMESPACE)||!List.of("biome","essentia","lumen","radiation","spell").contains(name))throw new IllegalArgumentException("Unknown EOTP requirement");
+  if(!(kind.getNamespace().equals(MMCRExtra.CONTENT_NAMESPACE)&&List.of("biome","essentia","lumen","radiation","spell").contains(name))&&!nativeInput(kind))throw new IllegalArgumentException("Unknown EOTP requirement");
   if(!Double.isFinite(minimum)||!Double.isFinite(maximum)||minimum<0||maximum<minimum)throw new IllegalArgumentException("Invalid radiation interval");
-  if((name.equals("biome")||name.equals("radiation")||name.equals("lumen"))&&io!=RecipeModifier.IOType.INPUT)throw new IllegalArgumentException("Condition/lumen interfaces are inputs");
+  if((name.equals("biome")||name.equals("radiation")||name.equals("lumen")||nativeInput(kind))&&io!=RecipeModifier.IOType.INPUT)throw new IllegalArgumentException("Condition/lumen interfaces are inputs");
   if(name.equals("spell")&&io!=RecipeModifier.IOType.OUTPUT)throw new IllegalArgumentException("Spells run after recipe completion, as outputs");
  }
- public static void register(){for(var name:List.of("biome","essentia","lumen","radiation","spell")){if(!dev.mmcrextra.Integrations.family(name))continue;var id=MMCRExtra.id(name);var type=new RequirementType.Definition<CoreRequirement>(id,CODEC,new Handler());TYPES.put(id,type);RequirementHandlerRegistry.register(type);}}
+ public static boolean nativeInput(ResourceLocation id){return id.getNamespace().equals(MMCRExtra.MOD_ID)&&List.of("element","ember","soul_energy").contains(id.getPath());}
+ public static void register(){for(var name:List.of("biome","essentia","lumen","radiation","spell","element","ember")){if(!dev.mmcrextra.Integrations.family(name))continue;var id=List.of("element","ember").contains(name)?MMCRExtra.extraId(name):MMCRExtra.id(name);RequirementType<CoreRequirement> type=name.equals("lumen")?new LumenRequirementType():new RequirementType.Definition<CoreRequirement>(id,CODEC,new Handler());TYPES.put(id,type);RequirementHandlerRegistry.register(type);}}
  @Override public RequirementType<CoreRequirement> type(){return TYPES.get(kind);}
  public ResourceLocation resource(){return key;}
  private static boolean condition(CoreRequirement r,CorePortEntity p){return r.kind.getPath().equals("biome")?p.hasBiome(r.key):p.radiation()>=r.minimum&&p.radiation()<=r.maximum;}
@@ -36,8 +37,6 @@ public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,Res
   @Override public RequirementPlan plan(CoreRequirement r,List<MachineCapability> caps,PlanningContext c){
    var ports=caps.stream().filter(CorePortCapability.class::isInstance).map(CorePortCapability.class::cast).map(cap->cap.port).distinct().toList();
    if(r.kind.getPath().equals("biome")||r.kind.getPath().equals("radiation")){
-    // Native pattern start pays/owns the request; these unconsumed requirements remain in the native per-tick stage.
-    if(PatternSensorAdmission.active())return new RequirementPlan(c.requirementIndex(),c.requestedParallelism(),List.of(),null);
     if(ports.stream().noneMatch(p->condition(r,p)))return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
     var op=new InputValidationOperation(()->{ports.forEach(CorePortEntity::refreshSensors);return ports.stream().anyMatch(p->condition(r,p))?CapabilityResult.successful():CapabilityResult.failure(blocked(r,c));});
     return new RequirementPlan(c.requirementIndex(),c.requestedParallelism(),List.of(op),null);
@@ -49,6 +48,7 @@ public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,Res
    }
    ResourceLocation key;try{key=r.resource();}catch(Exception e){return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));}
    var resources=caps.stream().filter(CoreResourceAccess.class::isInstance).map(CoreResourceAccess.class::cast).toList();
+   if(r.kind.getPath().equals("lumen"))for(var port:ports)if(port instanceof ResourceDemand demand)demand.request(key,r.amount);
    boolean insert=r.io==RecipeModifier.IOType.OUTPUT;long available=0;
    for(var p:resources)available=RequirementHandlerSupport.saturatingAdd(available,p.available(key,insert,c.reservations()));
    long parallel=Math.min(c.requestedParallelism(),available/r.amount);if(parallel<=0)return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));

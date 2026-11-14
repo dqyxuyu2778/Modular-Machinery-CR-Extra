@@ -6,6 +6,11 @@ public final class PortReadings {
   var lines=new ArrayList<Component>();var values=details.split(";");
   switch(family){
    case "spiritus","apotheosis"->{String[] keys=family.equals("spiritus")?new String[]{"raw","ruina","nihilum","invictus","vindicta"}:new String[]{"eterna","arcana","quanta"};String prefix=family.equals("spiritus")?"spiritus.neovitae.":"gui.apothic_enchanting.enchant.";for(int i=0;i<Math.min(values.length,keys.length);i++)lines.add(Component.translatable(prefix+keys[i]).append(": "+values[i]));}
+   case "weather","dimension","moon_phase","time"->lines.add(dev.mmcrextra.integration.world.WorldSensorText.reading(family,details));
+   case "soul_energy"->{lines.add(Component.translatable("gui.mmcr_extra.soul_energy",amount));lines.add(Component.translatable("gui.mmcr_extra.soul_"+details));}
+   case "meteor"->{lines.add(Component.translatable("gui.mmcr_extra.meteor_"+details));lines.add(Component.translatable("gui.mmcr_extra.meteor_space"));}
+   case "element"->lines.add(Component.literal(details));
+   case "ember"->lines.add(Component.translatable("gui.mmcr_extra.ember_stored",details));
    case "biome"->lines.add(Component.translatable("gui.eotp_core.biome_count",details));
    case "radiation"->lines.add(dev.mmcrextra.integration.optional.RadiationPresentation.reading(radiation));
    case "spell"->{lines.add(Component.translatable("gui.eotp_core."+(amount>0?"casting":"ready")));lines.add(details.isEmpty()?Component.translatable("gui.eotp_core.spell_recipe"):Component.translatable("spell."+details.replace(':','.')));lines.add(Component.translatable("gui.eotp_core.cast_remaining",String.format(Locale.ROOT,"%.1f",amount/20.0)));}

@@ -1,6 +1,6 @@
 # Modular Machinery CR Extra
 
-Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
+当前版本 **0.1.9**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
 
 ## 安装
 
@@ -13,9 +13,15 @@ Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，m
 | 舱室 | 需要的联动模组 |
 |---|---|
 | 群系传感接口 | 无 |
+| 天气、维度、月相、时间传感仓 | 无 |
 | 普通源质输入、输出仓 | Thaumaturge |
 | ME 源质输入、输出仓 | AE2、Thaumaturge、Thaumic Energistics CE |
 | ME 流明输入仓 | AE2、Astral Sorcery、Applied Astralsorcery |
+| 普通流明输入仓 | Astral Sorcery |
+| 元素输入仓 | ElementalCraft |
+| 灰烬能量输入仓 | Embers Reignited |
+| 灵魂能量输入仓 | Goety |
+| 陨星仓 | Neo Vitae（血魔法移植） |
 | 辐射传感接口 | NuclearCraft Neohaul |
 | 法术释放、持续法术释放仓 | Iron’s Spells ’n Spellbooks |
 | 灵质输入仓 | Neo Vitae |
@@ -25,7 +31,7 @@ Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，m
 
 ## 原生行为
 
-ME 输入沿用 AE InterfaceLogic、MMCR 的九槽界面和 AE 库存量编辑；标记后才拉取。普通舱室没有 JEI 标记槽。ME 在线提示复用 AE 原生提供器且去重，普通舱室没有在线或多方块组成提示。配方条件保留 MMCR 原生耗时与运行检查，不阻止样板发配。条件条目只显示在配方 JEI 中，不进入搜索或 AE 样板材料。
+ME 输入沿用 AE InterfaceLogic、MMCR 的九槽界面和 AE 库存量编辑；标记后才拉取。普通舱室没有 JEI 标记槽。ME 在线提示复用 AE 原生提供器且去重，普通舱室没有在线或多方块组成提示。群系、辐射、神化、天气、维度、月相、时间条件参与 MMCR 原生启动检查，未满足时不接受样板发配；运行中的条件检查与原生耗时保留。条件条目只显示在配方 JEI 中，不进入搜索或 AE 样板材料。
 
 灵质直接读取并消耗 Neo Vitae 的区块存储。神化数据从已形成结构的实际方块读取原生附魔数据，先累计正负值，再限制在 0～100，保留一位小数。
 
@@ -70,3 +76,17 @@ Windows 使用 `gradlew.bat`。也可设置 `MMCR_EXTRA_MODS_DIR`。缓存位置
 群系仓右键界面显示服务器实际扫描到的当前区块群系名称，支持翻页和滚轮；名称悬停可查看完整名称与注册标识。数据随区块扫描更新，Jade 计数和群系条件判断保持原逻辑。
 
 外置多资源泥土配方增加气源质 8、地源质 4，十种 AE 材料共同编码；原有其他需求保留。
+
+## 0.1.6 世界条件传感仓
+
+新增四种每 6000 tick 更新缓存的传感仓，沿用 MMCR 原生配方条件运行逻辑。JEI 将四种新条件与群系条件合并为每行最多四项的分组排布，第五项自动换行。新方块与需求使用 `mmcr_extra` 命名空间；旧仓室 ID 和行为保持兼容。配置、时间区间和月相编号见 [使用说明](docs/world-sensors.md)。
+
+## Native energy input hatches (0.1.7)
+
+Ordinary Astral Sorcery lumen, ElementalCraft container/pipe input and Embers receiver input are optional integrations. See [native input hatches](docs/native-input-hatches.md) for original-mod APIs, JEI presentation and external KubeJS examples.
+
+## 0.1.9 灵魂能量、陨星与原生条件发配
+
+增加 Goety 原生灵魂能量输入仓和使用血魔法坠星实现的陨星仓，包含对应 JEI、Jade 与界面。七类传感条件参与 MMCR 原生启动检查：条件未满足不接受样板发配；原生运行检查和耗时保留。
+
+配置与腾炎仪式见 [灵魂能量和陨星使用说明](docs/soul-meteor-ritual.md)，完整整合包测试结果见 [0.1.9 验收记录](TEST_0.1.9.md)。示例机器与配方仍位于 `examples/kubejs`，不打入发行 JAR。

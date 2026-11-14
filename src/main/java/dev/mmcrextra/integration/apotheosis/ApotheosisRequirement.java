@@ -26,7 +26,6 @@ public record ApotheosisRequirement(ApotheosisStat stat,double minimum,double ma
  public boolean matches(ApotheosisStats.Reading r){return r.valid()&&r.value(stat)>=minimum&&r.value(stat)<=maximum;}
  public static final class Handler implements RequirementHandler<ApotheosisRequirement>{
   public RequirementPlan plan(ApotheosisRequirement r,List<MachineCapability> caps,PlanningContext c){
-   if(PatternSensorAdmission.active())return new RequirementPlan(c.requirementIndex(),c.requestedParallelism(),List.of(),null);
    var ports=caps.stream().filter(CorePortCapability.class::isInstance).map(CorePortCapability.class::cast).map(cap->cap.port).filter(p->p.portKind==CorePortKind.APOTHEOSIS_SENSOR).distinct().toList();
    var failure=RequirementHandlerSupport.blocked(r,c,BuiltinFailureReasons.MISSING_INPUT,Map.of("stat",r.stat.getSerializedName(),"min",ApotheosisStat.format(r.minimum),"max",ApotheosisStat.format(r.maximum)));
    if(ports.stream().noneMatch(p->r.matches(ApotheosisStats.read(p))))return new RequirementPlan(c.requirementIndex(),0,List.of(),failure);

@@ -22,7 +22,7 @@ public class CorePortEntity extends IOPortBlockEntity {
  public SpellControl casting=SpellControl.NONE;
  public CorePortEntity(BlockPos p,BlockState s,CorePortKind kind){super(MissionContent.PORT_ENTITIES.get(kind).get(),p,s);portKind=kind;snapshot=new CapabilitySnapshot(List.of(new CorePortCapability(this)));}
  @Override public cn.howxu.mmcr.internal.multiblock.ComponentClaimPolicy claimPolicy(){return portKind==CorePortKind.APOTHEOSIS_SENSOR?cn.howxu.mmcr.internal.multiblock.ComponentClaimPolicy.EXCLUSIVE:super.claimPolicy();}
- @Override public boolean supportsInputIsolation(){return !portKind.output&&(portKind.family().equals("essentia")||portKind.family().equals("lumen"));}
+ @Override public boolean supportsInputIsolation(){return portKind!=CorePortKind.LUMEN_INPUT&&!portKind.output&&(portKind.family().equals("essentia")||portKind.family().equals("lumen"));}
  @Override public IOType ioType(){return portKind.ioType();}
  @Override public CorePortKind kind(){return portKind;}
  @Override public CapabilitySnapshot capabilitySnapshot(){return snapshot;}
