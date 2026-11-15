@@ -12,7 +12,15 @@
     "CoreMaterialScopeMixin",
     "CoreInventoryFilterAccessor",
     "CoreInterfaceMenuPolicyMixin",
-    "CorePatternEssentiaSupportMixin"
+    "CorePatternEssentiaSupportMixin",
+    "ExtraPatternTypeMixin",
+    "ExtraPatternMenuMixin",
+    "BufferedCraftingMixin",
+    "BufferedPatternEntityMixin",
+    "ExtraPatternBatchMixin",
+    "BatchParallelismMixin",
+    "BatchCraftingMixin",
+    "AttachmentControllerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -22,7 +30,9 @@
     "CoreNativeUpgradePanelMixin",
     "ExtraMetadataRecipePresentationMixin",
     "ExtraMetadataRecipeLayoutMixin",
-    "ExtraMetadataRecipeDisplayMixin"
+    "ExtraMetadataRecipeDisplayMixin",
+    "ExtraSlotPositionAccessor",
+    "ExtraPatternModelMixin"
   ],
   "plugin": "dev.mmcrextra.OptionalMixins"
 }

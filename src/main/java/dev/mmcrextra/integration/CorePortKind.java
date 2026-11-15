@@ -8,6 +8,7 @@ import cn.howxu.mmcr.util.IOType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import java.util.List;
 public enum CorePortKind implements IOPortKind {
+ BATCH_PROCESSING("batch_processing","batch",false,false),
  SOUL_ENERGY_INPUT("soul_energy_input","soul_energy",false,false),METEOR_OUTPUT("meteor_output","meteor",true,false),
  LUMEN_INPUT("lumen_input","lumen",false,false),ELEMENT_INPUT("element_input","element",false,false),EMBER_INPUT("ember_input","ember",false,false),
  BIOME_SENSOR("biome_sensor","biome",false,false),
@@ -24,7 +25,7 @@ public enum CorePortKind implements IOPortKind {
  @Override public String id(){return "mmcr_"+name;}
  public String family(){return family;}
  public boolean worldSensor(){return this==WEATHER_SENSOR||this==DIMENSION_SENSOR||this==MOON_PHASE_SENSOR||this==TIME_SENSOR;}
- public boolean nativeNamespace(){return this==SOUL_ENERGY_INPUT||this==METEOR_OUTPUT||worldSensor()||this==LUMEN_INPUT||this==ELEMENT_INPUT||this==EMBER_INPUT;}
+ public boolean nativeNamespace(){return this==BATCH_PROCESSING||this==SOUL_ENERGY_INPUT||this==METEOR_OUTPUT||worldSensor()||this==LUMEN_INPUT||this==ELEMENT_INPUT||this==EMBER_INPUT;}
  public net.minecraft.resources.ResourceLocation resourceId(){return nativeNamespace()?MMCRExtra.extraId(id()):MMCRExtra.id(id());}
  public net.minecraft.resources.ResourceLocation familyId(){return nativeNamespace()?MMCRExtra.extraId(family):MMCRExtra.id(family);}
  public CapabilityType capabilityType(){return new CapabilityType(familyId());}

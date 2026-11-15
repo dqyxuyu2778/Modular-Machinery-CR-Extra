@@ -5,6 +5,7 @@ public final class PortReadings {
  public static List<Component> lines(String family,String details,long amount,double radiation){
   var lines=new ArrayList<Component>();var values=details.split(";");
   switch(family){
+   case "batch"->lines.add(Component.translatable("gui.mmcr_extra.batch_time",amount));
    case "spiritus","apotheosis"->{String[] keys=family.equals("spiritus")?new String[]{"raw","ruina","nihilum","invictus","vindicta"}:new String[]{"eterna","arcana","quanta"};String prefix=family.equals("spiritus")?"spiritus.neovitae.":"gui.apothic_enchanting.enchant.";for(int i=0;i<Math.min(values.length,keys.length);i++)lines.add(Component.translatable(prefix+keys[i]).append(": "+values[i]));}
    case "weather","dimension","moon_phase","time"->lines.add(dev.mmcrextra.integration.world.WorldSensorText.reading(family,details));
    case "soul_energy"->{lines.add(Component.translatable("gui.mmcr_extra.soul_energy",amount));lines.add(Component.translatable("gui.mmcr_extra.soul_"+details));}

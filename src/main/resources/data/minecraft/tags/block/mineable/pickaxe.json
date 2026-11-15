@@ -15,6 +15,23 @@
     {
       "id": "mmcr_extra:mmcr_meteor_output",
       "required": false
+    },
+    "mmcr_extra:mmcr_batch_processing",
+    {
+      "id": "mmcr_extra:pattern_interface_144",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:pattern_interface_ii_9",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:pattern_interface_ii_36",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:pattern_interface_ii_144",
+      "required": false
     }
   ]
 }

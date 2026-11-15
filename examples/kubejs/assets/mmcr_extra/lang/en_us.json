@@ -2,5 +2,7 @@
   "machine.mmcr_extra.native_inputs_example": "Native Energy Mixed Example",
   "recipe_pool.mmcr_extra.native_inputs_example": "Native Energy Mixed Example",
   "machine.mmcr_extra.ritual_inputs_example": "Soul and Meteor Example Machine",
-  "recipe_pool.mmcr_extra.ritual_inputs_example": "Soul and Meteor Example Machine"
+  "recipe_pool.mmcr_extra.ritual_inputs_example": "Soul and Meteor Example Machine",
+  "machine.mmcr_extra.mission3_example": "Batch and Buffer Example",
+  "recipe_pool.mmcr_extra.mission3_example": "Batch and Buffer Example"
 }

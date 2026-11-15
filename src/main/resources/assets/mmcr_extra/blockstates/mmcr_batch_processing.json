@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mmcr_extra:block/mmcr_batch_processing",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "mmcr_extra:block/mmcr_batch_processing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mmcr_extra:block/mmcr_batch_processing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mmcr_extra:block/mmcr_batch_processing",
+      "y": 270
+    }
+  }
+}

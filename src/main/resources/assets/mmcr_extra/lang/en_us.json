@@ -58,5 +58,19 @@
   "gui.mmcr_extra.meteor_falling": "Meteor falling",
   "gui.mmcr_extra.meteor_space": "Keep the landing area above clear",
   "jei.mmcr_extra.soul_energy": "Soul Energy: %s",
-  "jei.mmcr_extra.meteor": "Meteor: %s"
+  "jei.mmcr_extra.meteor": "Meteor: %s",
+  "block.mmcr_extra.pattern_interface_144": "Super ME Pattern Interface",
+  "container.mmcr.pattern_interface_144": "Super ME Pattern Interface",
+  "block.mmcr_extra.pattern_interface_ii_9": "ME Pattern Interface II",
+  "container.mmcr.pattern_interface_ii_9": "ME Pattern Interface II",
+  "block.mmcr_extra.pattern_interface_ii_36": "ME Extended Pattern Interface II",
+  "container.mmcr.pattern_interface_ii_36": "ME Extended Pattern Interface II",
+  "block.mmcr_extra.pattern_interface_ii_144": "Super ME Pattern Interface II",
+  "container.mmcr.pattern_interface_ii_144": "Super ME Pattern Interface II",
+  "gui.mmcr_extra.return_buffer": "Return buffered inputs to the network",
+  "gui.mmcr_extra.pattern_page": "Patterns %s / %s",
+  "gui.mmcr_extra.queued": "Queued orders: %s",
+  "block.mmcr_extra.mmcr_batch_processing": "Batch Processing Hatch",
+  "gui.mmcr_extra.batch_time": "Maximum batch: %s ticks",
+  "gui.mmcr_extra.batch_factor_limit": "Maximum multiplier: %s"
 }

@@ -1,0 +1,25 @@
+{
+  "scope": "MMCR Extra Mission3 only; Core owns its separate status",
+  "version": "0.1.10-dev",
+  "stage": "validated_and_packaged",
+  "implemented": [
+    "Batch processing hatch",
+    "Optional attached multiblocks",
+    "144-slot Super ME Pattern Interface",
+    "9/36/144-slot buffered type II interfaces",
+    "Native AE2/EAE UI and pagination"
+  ],
+  "unit_tests": {
+    "passed": 24,
+    "failed": 0
+  },
+  "constraints": [
+    "No duplicate ordinary 36-slot interface",
+    "No thread hatch",
+    "Examples and diagnostics excluded from JAR",
+    "Native MMCR plans, output returns and ordinary dispatch retained"
+  ],
+  "completion": "After tests pass, save and close game, then upload repository",
+  "runtime_tests": "Passed: native UI, cache restart/automatic dispatch/refund, batch, attachment add/remove",
+  "game": "Saved and closed after acceptance"
+}

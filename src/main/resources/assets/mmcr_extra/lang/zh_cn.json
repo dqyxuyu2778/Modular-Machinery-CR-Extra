@@ -58,5 +58,19 @@
   "gui.mmcr_extra.meteor_falling": "陨星正在坠落",
   "gui.mmcr_extra.meteor_space": "请保持仓上方落点空间空闲",
   "jei.mmcr_extra.soul_energy": "灵魂能量：%s",
-  "jei.mmcr_extra.meteor": "陨星：%s"
+  "jei.mmcr_extra.meteor": "陨星：%s",
+  "block.mmcr_extra.pattern_interface_144": "超级ME样板接口",
+  "container.mmcr.pattern_interface_144": "超级ME样板接口",
+  "block.mmcr_extra.pattern_interface_ii_9": "ME样板接口二型",
+  "container.mmcr.pattern_interface_ii_9": "ME样板接口二型",
+  "block.mmcr_extra.pattern_interface_ii_36": "ME扩展样板接口二型",
+  "container.mmcr.pattern_interface_ii_36": "ME扩展样板接口二型",
+  "block.mmcr_extra.pattern_interface_ii_144": "超级ME样板接口二型",
+  "container.mmcr.pattern_interface_ii_144": "超级ME样板接口二型",
+  "gui.mmcr_extra.return_buffer": "将缓存原料返回网络",
+  "gui.mmcr_extra.pattern_page": "样板页 %s / %s",
+  "gui.mmcr_extra.queued": "缓存订单：%s",
+  "block.mmcr_extra.mmcr_batch_processing": "批处理仓",
+  "gui.mmcr_extra.batch_time": "最长批次时间：%s tick",
+  "gui.mmcr_extra.batch_factor_limit": "倍率上限：%s"
 }

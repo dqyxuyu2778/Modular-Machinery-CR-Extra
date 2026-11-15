@@ -1,6 +1,6 @@
 # Modular Machinery CR Extra
 
-当前版本 **0.1.9**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
+当前版本 **0.1.10-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
 
 ## 安装
 
@@ -90,3 +90,9 @@ Ordinary Astral Sorcery lumen, ElementalCraft container/pipe input and Embers re
 增加 Goety 原生灵魂能量输入仓和使用血魔法坠星实现的陨星仓，包含对应 JEI、Jade 与界面。七类传感条件参与 MMCR 原生启动检查：条件未满足不接受样板发配；原生运行检查和耗时保留。
 
 配置与腾炎仪式见 [灵魂能量和陨星使用说明](docs/soul-meteor-ritual.md)，完整整合包测试结果见 [0.1.9 验收记录](TEST_0.1.9.md)。示例机器与配方仍位于 `examples/kubejs`，不打入发行 JAR。
+
+## 0.1.10 批处理与样板接口
+
+新增批处理仓、可选附属多方块、超级ME样板接口（144 槽），以及 9／36／144 槽的二型样板接口。二型缓存未执行的订单材料，并使用原生返回库存退料。普通 36 槽沿用 MMCR 本体的扩展样板接口，不重复注册。界面复用 AE2/EAE，144 槽分页显示。
+
+配置与 KubeJS 示例见 [使用说明](docs/mission3.md)，实际验收记录见 [测试报告](TEST_0.1.10.md)。示例机器和配方不打入 JAR。

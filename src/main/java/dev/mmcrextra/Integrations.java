@@ -4,7 +4,7 @@ import dev.mmcrextra.integration.*;
 public final class Integrations {
  public static boolean has(String... ids){for(String id:ids)if(!ModList.get().isLoaded(id))return false;return true;}
  public static boolean enabled(CorePortKind k){return switch(k){
-  case BIOME_SENSOR,WEATHER_SENSOR,DIMENSION_SENSOR,MOON_PHASE_SENSOR,TIME_SENSOR->true;
+  case BATCH_PROCESSING,BIOME_SENSOR,WEATHER_SENSOR,DIMENSION_SENSOR,MOON_PHASE_SENSOR,TIME_SENSOR->true;
   case ESSENTIA_INPUT,ESSENTIA_OUTPUT->has("thaumaturge");
   case ME_ESSENTIA_INPUT,ME_ESSENTIA_OUTPUT->has("ae2","thaumaturge","thaumicenergistics_ce");
   case SOUL_ENERGY_INPUT->has("goety");
@@ -22,6 +22,7 @@ public final class Integrations {
  public static CorePortEntity create(net.minecraft.core.BlockPos p,net.minecraft.world.level.block.state.BlockState s,CorePortKind k){
   if(!enabled(k))throw new IllegalStateException("Disabled integration "+k);
   return switch(k){
+   case BATCH_PROCESSING->new dev.mmcrextra.batch.BatchHatch(p,s,k);
    case WEATHER_SENSOR,DIMENSION_SENSOR,MOON_PHASE_SENSOR,TIME_SENSOR->new dev.mmcrextra.integration.world.WorldSensorPort(p,s,k);
    case ME_ESSENTIA_INPUT,ME_ESSENTIA_OUTPUT->dev.mmcrextra.integration.optional.MEEssentiaPortFactory.create(p,s,k);
    case SOUL_ENERGY_INPUT->new dev.mmcrextra.integration.goety.SoulEnergyPort(p,s,k);

@@ -6,7 +6,7 @@ import java.util.*;
 public final class OptionalMixins implements IMixinConfigPlugin {
  private static boolean has(String id){return net.neoforged.fml.loading.FMLLoader.getLoadingModList().getModFileById(id)!=null;}
  public boolean shouldApplyMixin(String target,String mixin){String name=mixin.substring(mixin.lastIndexOf('.')+1);return switch(name){
-  case "CoreInventoryFilterAccessor","CoreInterfaceMenuPolicyMixin","CorePatternInputMixin"->has("ae2");
+  case "ExtraPatternBatchMixin","ExtraPatternModelMixin","ExtraPatternTypeMixin","ExtraPatternMenuMixin","BufferedCraftingMixin","BufferedPatternEntityMixin","CoreInventoryFilterAccessor","CoreInterfaceMenuPolicyMixin","CorePatternInputMixin"->has("ae2");
   case "CorePatternEssentiaSupportMixin","CoreNativeUpgradePanelMixin"->has("ae2")&&has("thaumicenergistics_ce");
   case "ExtraMetadataRecipePresentationMixin","ExtraMetadataRecipeLayoutMixin","ExtraMetadataRecipeDisplayMixin"->has("jei");
   default->true;};}
