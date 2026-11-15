@@ -15,7 +15,7 @@ import java.util.*;
 /** Chunk Spiritus is a start-paid ambient input, independent of AE keys and port buffers. */
 public record SpiritusRequirement(SpiritusType spiritus, double amount, List<String> tags) implements MachineRequirement {
     public static final MapCodec<SpiritusRequirement> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-        Codec.STRING.fieldOf("type").forGetter(r -> "eotp_core:spiritus"),
+        Codec.STRING.fieldOf("type").forGetter(r -> "mmcr_extra:spiritus"),
         SpiritusType.CODEC.fieldOf("spiritus").forGetter(SpiritusRequirement::spiritus),
         Codec.DOUBLE.validate(n -> Double.isFinite(n) && n > 0 ? DataResult.success(n) : DataResult.error(() -> "Spiritus amount must be finite and positive")).fieldOf("amount").forGetter(SpiritusRequirement::amount),
         Codec.STRING.listOf().optionalFieldOf("tags", List.of()).forGetter(SpiritusRequirement::tags)

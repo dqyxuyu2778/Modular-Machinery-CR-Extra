@@ -1,12 +1,12 @@
 # Modular Machinery CR Extra
 
-当前版本 **0.1.10-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
+当前版本 **0.1.11-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
 
 ## 安装
 
 安装 MMCR 0.1.7 和本模组。JEI、Jade 与各联动均可选。原整合包升级时，同时将旧 EOTP_core 0.0.1 替换为配套的 EOTP_core 0.0.2；旧版包含同名舱室，不能与本附属并用。
 
-为兼容已放置方块、方块实体、配方、控制器及已编码样板，已发布内容继续使用 `eotp_core:mmcr_*` 和既有需求标识。这些舱室内容由本附属注册，保留标识不代表依赖 core。新创造栏、网络协议、菜单和模组标识使用 `mmcr_extra`，Jade 显示 Modular Machinery CR Extra。
+0.1.11 测试版将本附属拥有的旧 `eotp_core` 舱室、资源和配方需求标识统一迁移至 `mmcr_extra`，不提供旧存档映射。升级时同时更新 examples 中的 KubeJS 脚本；旧舱室、配方和样板须按新 ID 重建。模组继续独立于 Core。见 [迁移说明与验证](docs/namespace-0.1.11.md)。下方旧版本章节描述历史行为，以本段为准。
 
 ## 条件启用
 

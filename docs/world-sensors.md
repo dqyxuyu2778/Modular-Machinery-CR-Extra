@@ -16,7 +16,7 @@
   {"type":"mmcr_extra:dimension","values":["minecraft:overworld"]},
   {"type":"mmcr_extra:moon_phase","values":["0","4"]},
   {"type":"mmcr_extra:time","min":18000,"max":6000},
-  {"type":"eotp_core:biome","key":"minecraft:plains"}
+  {"type":"mmcr_extra:biome","key":"minecraft:plains"}
 ]
 ```
 

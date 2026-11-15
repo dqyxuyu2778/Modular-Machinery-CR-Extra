@@ -4,11 +4,11 @@
 - `mmcr_extra:mmcr_element_input`：仅需 ElementalCraft。使用本体 `DynamicSingleElementStorage`，容量与标准容器一致为 100,000，一仓一种元素。原版元素导管抽取端朝来源容器、插入端朝本仓。四种元素需要四个仓。原版元素能力在服务端和客户端同步，外部导管不能从输入仓抽出。
 - `mmcr_extra:mmcr_ember_input`：仅需 Embers。使用本体 `DefaultEmberCapability`，容量 32,000，支持原版接收器贴附注入，保留本体小数能量。配方消耗正整数 Ember。
 
-三个方块按对应模组是否安装分别注册。普通流明与已有 ME 流明仓共享 `eotp_core:lumen` 配方类型；能力族分开，使普通仓作为原生外部供能，不要求 AE 样板发配辉光。已有 ME 仓仍保留原生标记、库存量和材料隔离。
+三个方块按对应模组是否安装分别注册。普通流明与已有 ME 流明仓共享 `mmcr_extra:lumen` 配方类型；能力族分开，使普通仓作为原生外部供能，不要求 AE 样板发配辉光。已有 ME 仓仍保留原生标记、库存量和材料隔离。
 
 配方需求示例：
 ```json
-{"type":"eotp_core:lumen","key":"astralsorcery:aevitas","amount":100}
+{"type":"mmcr_extra:lumen","key":"astralsorcery:aevitas","amount":100}
 {"type":"mmcr_extra:element","key":"elementalcraft:fire","amount":1000}
 {"type":"mmcr_extra:ember","key":"embers:ember","amount":800}
 ```

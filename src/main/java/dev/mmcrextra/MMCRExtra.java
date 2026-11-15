@@ -15,8 +15,8 @@ public final class MMCRExtra {
  public static final DeferredRegister.Items EXTRA_ITEMS=DeferredRegister.createItems(MOD_ID);
  public static final DeferredRegister.Blocks EXTRA_BLOCKS=DeferredRegister.createBlocks(MOD_ID);
  public static final DeferredRegister<BlockEntityType<?>> EXTRA_ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,MOD_ID);
- // Retain the shipped identifiers and NBT: existing worlds, recipes and encoded patterns remain valid.
- public static final String CONTENT_NAMESPACE="eotp_core";
+ // Test release: all Extra-owned registrations use mmcr_extra; no legacy remapping.
+ public static final String CONTENT_NAMESPACE="mmcr_extra";
  public static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(CONTENT_NAMESPACE,path);}
  public static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(CONTENT_NAMESPACE);
  public static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(CONTENT_NAMESPACE);

@@ -1,5 +1,0 @@
-{
-  "parent": "mmcr:block/dynamic_io_port",
-  "loader": "mmcr:dynamic_port_overlay",
-  "block": "eotp_core:mmcr_essentia_input"
-}

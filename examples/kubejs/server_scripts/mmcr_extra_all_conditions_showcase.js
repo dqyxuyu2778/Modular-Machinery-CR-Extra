@@ -3,7 +3,7 @@ ServerEvents.recipes(event => {
   if (!["mmcr_extra", "astralsorcery", "thaumaturge", "ae2effects", "neovitae", "apothic_enchanting", "nuclearcraftneohaul", "ars_nouveau", "pneumaticcraft", "create"].every(id => Platform.isLoaded(id))) return;
   event.custom({
   "type": "mmcr:machine_recipe",
-  "recipe_pool": "eotp_core:integration_example",
+  "recipe_pool": "mmcr_extra:integration_example",
   "tick_time": 100,
   "requirements": [
     {
@@ -49,102 +49,102 @@ ServerEvents.recipes(event => {
       "amount": 250
     },
     {
-      "type": "eotp_core:essentia",
+      "type": "mmcr_extra:essentia",
       "key": "thaumaturge:aer",
       "amount": 8
     },
     {
-      "type": "eotp_core:essentia",
+      "type": "mmcr_extra:essentia",
       "key": "thaumaturge:terra",
       "amount": 8
     },
     {
-      "type": "eotp_core:essentia",
+      "type": "mmcr_extra:essentia",
       "key": "thaumaturge:aqua",
       "amount": 8
     },
     {
-      "type": "eotp_core:essentia",
+      "type": "mmcr_extra:essentia",
       "key": "thaumaturge:ignis",
       "amount": 8
     },
     {
-      "type": "eotp_core:essentia",
+      "type": "mmcr_extra:essentia",
       "key": "thaumaturge:ordo",
       "amount": 8
     },
     {
-      "type": "eotp_core:essentia",
+      "type": "mmcr_extra:essentia",
       "key": "thaumaturge:perditio",
       "amount": 8
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:aevitas",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:armara",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:discidia",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:evorsio",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:vicio",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:virel",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:solyn",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:nullae",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:caldor",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:hyle",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:dynamis",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:aion",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:akasha",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:prismatic",
       "amount": 100
     },
@@ -170,40 +170,40 @@ ServerEvents.recipes(event => {
       "seconds": 10
     },
     {
-      "type": "eotp_core:spiritus",
+      "type": "mmcr_extra:spiritus",
       "spiritus": "raw",
       "amount": 2.5
     },
     {
-      "type": "eotp_core:spiritus",
+      "type": "mmcr_extra:spiritus",
       "spiritus": "ruina",
       "amount": 5.0
     },
     {
-      "type": "eotp_core:spiritus",
+      "type": "mmcr_extra:spiritus",
       "spiritus": "invictus",
       "amount": 7.5
     },
     {
-      "type": "eotp_core:spiritus",
+      "type": "mmcr_extra:spiritus",
       "spiritus": "nihilum",
       "amount": 10.0
     },
     {
-      "type": "eotp_core:spiritus",
+      "type": "mmcr_extra:spiritus",
       "spiritus": "vindicta",
       "amount": 12.5
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:forest"
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:river"
     },
     {
@@ -232,24 +232,24 @@ ServerEvents.recipes(event => {
       "max": 6000
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0.001,
       "max": 0.1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 40,
       "max": 80
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "quanta",
       "min": 15,
       "max": 30
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "arcana",
       "min": 60,
       "max": 100

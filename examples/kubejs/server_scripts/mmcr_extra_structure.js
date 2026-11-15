@@ -4,16 +4,16 @@ MMCREvents.server(event => {
   const api = event.getAPI();
   const casing = api.block('mmcr:basic_casing');
   const port = (name, mods) => mods.every(id => Platform.isLoaded(id))
-    ? api.block('eotp_core:mmcr_' + name) : casing;
+    ? api.block('mmcr_extra:mmcr_' + name) : casing;
   const block = (id, mod) => Platform.isLoaded(mod) ? api.block(id) : casing;
-  event.createStructure('eotp_core:integration_example')
+  event.createStructure('mmcr_extra:integration_example')
     .pattern('KKKKK','KBILK','KACOK','KRFSK','KTGHK')
     .pattern('KKKKK','K...K','K...K','K...K','KKKKK')
     .pattern('KKKKK','K...K','K...K','K...K','KKKKK')
     .pattern('KKKKK','K...K','K...K','K...K','KKKKK')
     .pattern('KKKKK','KUVWK','KXYZK','KDENK','KKKKK').controller('C')
     .set('K', api.anyOf(casing, port('spiritus_input',['neovitae']),
-      port('apotheosis_sensor',['apothic_enchanting']), api.tag('eotp_core:apotheosis_structure_blocks'),
+      port('apotheosis_sensor',['apothic_enchanting']), api.tag('mmcr_extra:apotheosis_structure_blocks'),
       api.anyOfEnergyInput(), Platform.isLoaded('pneumaticcraft') ? api.anyOfAirInput() : casing,
       Platform.isLoaded('create') ? api.anyOfStressInput() : casing, api.anyOfFluidInput()))
     .set('.', api.block('minecraft:air'))

@@ -48,7 +48,7 @@ public class CorePortEntity extends IOPortBlockEntity {
  public void openMenu(Player player){if(player instanceof net.minecraft.server.level.ServerPlayer p)p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,who)->new dev.mmcrextra.menu.PortMenu(id,inv,this),getBlockState().getBlock().getName()),worldPosition);}
  public List<net.minecraft.network.chat.Component> displayLines(){
   if(portKind==CorePortKind.BIOME_SENSOR){
-   var lines=new ArrayList<net.minecraft.network.chat.Component>();lines.add(net.minecraft.network.chat.Component.translatable("gui.eotp_core.biome_count",biomes.size()));
+   var lines=new ArrayList<net.minecraft.network.chat.Component>();lines.add(net.minecraft.network.chat.Component.translatable("gui.mmcr_extra.biome_count",biomes.size()));
    biomes.stream().sorted().forEach(id->lines.add(BiomeNames.name(id).copy().withStyle(s->s.withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,BiomeNames.name(id).copy().append("\n"+id))))));
    return List.copyOf(lines);
   }

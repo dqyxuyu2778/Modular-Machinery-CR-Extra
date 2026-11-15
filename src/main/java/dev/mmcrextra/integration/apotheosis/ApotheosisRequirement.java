@@ -14,7 +14,7 @@ import java.util.*;
 public record ApotheosisRequirement(ApotheosisStat stat,double minimum,double maximum,List<String> tags) implements MachineRequirement {
  private static final Codec<Double> BOUND=Codec.DOUBLE.validate(n->Double.isFinite(n)&&n>=0&&n<=100&&java.math.BigDecimal.valueOf(n).stripTrailingZeros().scale()<=1?DataResult.success(n):DataResult.error(()->"Apotheosis bounds must be 0..100 with at most one decimal place"));
  public static final MapCodec<ApotheosisRequirement> CODEC=RecordCodecBuilder.<ApotheosisRequirement>mapCodec(i->i.group(
-  Codec.STRING.fieldOf("type").forGetter(r->"eotp_core:apotheosis"),ApotheosisStat.CODEC.fieldOf("stat").forGetter(ApotheosisRequirement::stat),
+  Codec.STRING.fieldOf("type").forGetter(r->"mmcr_extra:apotheosis"),ApotheosisStat.CODEC.fieldOf("stat").forGetter(ApotheosisRequirement::stat),
   BOUND.optionalFieldOf("min",0D).forGetter(ApotheosisRequirement::minimum),BOUND.optionalFieldOf("max",100D).forGetter(ApotheosisRequirement::maximum),
   Codec.STRING.listOf().optionalFieldOf("tags",List.of()).forGetter(ApotheosisRequirement::tags)
  ).apply(i,(ignored,s,min,max,tags)->new ApotheosisRequirement(s,min,max,tags))).validate(r->r.minimum<=r.maximum?DataResult.success(r):DataResult.error(()->"Minimum exceeds maximum"));

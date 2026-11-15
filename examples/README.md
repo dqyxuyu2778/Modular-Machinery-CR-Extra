@@ -12,17 +12,17 @@
 - `server_scripts/mmcr_extra_multi_resource.js`：新增一条多资源泥土配方，需全部相关联动安装。
 - `data/`、`assets/`：示例机允许的神化方块标签及名称。
 
-为兼容旧示例存档，机器/配方池继续使用 `eotp_core:integration_example`，控制器仍为 `mmcr:integration_example_controller`，九个配方 ID 仍为 `eotp_core:examples/*`。这不依赖 EOTP_core。已有示例存档升级时请同时安装这些脚本；新实例不需要示例时可完全省略。
+0.1.11 起，机器/配方池使用 `mmcr_extra:integration_example`，控制器仍为 `mmcr:integration_example_controller`，九个配方 ID 为 `mmcr_extra:examples/*`。这不依赖 EOTP_core。本测试版不提供旧 eotp_core ID 的存档映射，安装脚本后需按新标识重建示例；新实例不需要示例时可完全省略。
 
 实现参考[MMCR KubeJS 教程](https://www.mcmod.cn/post/6854.html)，具体接口按 MMCR 0.1.7 核对：机器定义调用 `.register()`，结构声明调用 `.build()`。单次并行、无多线程；缺少可选联动的舱室位置替换为普通机壳。
 
 ## 移除
 
-先移除世界中的示例控制器并保存，再从实例删除此示例包的专有脚本、示例语言文件及 `data/eotp_core/tags/block/apotheosis_structure_blocks.json`，然后重启。不要删除实例中其余 KubeJS 文件。
+先移除世界中的示例控制器并保存，再从实例删除此示例包的专有脚本、示例语言文件及 `data/mmcr_extra/tags/block/apotheosis_structure_blocks.json`，然后重启。不要删除实例中其余 KubeJS 文件。
 
 ## 多资源泥土示例（0.1.5）
 
-配方 ID：`eotp_core:examples/multi_resource_dirt`，耗时 40 tick，输出 1 个泥土。
+配方 ID：`mmcr_extra:examples/multi_resource_dirt`，耗时 40 tick，输出 1 个泥土。
 
 | 类型 | 要求 |
 |---|---|

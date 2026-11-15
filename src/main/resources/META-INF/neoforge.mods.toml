@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="mmcr_extra"
-version="0.1.10-dev"
+version="0.1.11-dev"
 displayName="Modular Machinery CR Extra"
 description="Optional native integrations and additional hatches for Modular Machinery CR. Independent of EOTP_core."
 [[mixins]]
@@ -131,7 +131,7 @@ side="BOTH"
 
 # Old monolithic core registers the same legacy IDs; only the split core may coexist.
 [[dependencies.mmcr_extra]]
-modId="eotp_core"
+modId="mmcr_extra"
 type="optional"
 versionRange="[0.0.2,)"
 ordering="NONE"

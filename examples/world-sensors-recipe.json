@@ -35,7 +35,7 @@
       "max": 12000
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {

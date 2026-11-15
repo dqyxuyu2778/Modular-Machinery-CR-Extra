@@ -17,3 +17,6 @@
 
 # Original mod reference/decompilation inputs are local-only.
 /reference/
+
+# Local rolling diagnostics; publish curated reports under docs instead.
+/TEST_STATUS.md

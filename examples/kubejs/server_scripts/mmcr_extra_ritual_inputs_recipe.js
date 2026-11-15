@@ -58,16 +58,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0,
       "max": 1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 0,
       "max": 100
@@ -127,16 +127,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:the_end"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0,
       "max": 1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 0,
       "max": 100
@@ -196,16 +196,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 1000,
       "max": 2000
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 0,
       "max": 100
@@ -265,16 +265,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0,
       "max": 1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 100,
       "max": 100
@@ -334,16 +334,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0,
       "max": 1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 0,
       "max": 100
@@ -401,16 +401,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0,
       "max": 1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 0,
       "max": 100
@@ -470,16 +470,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0,
       "max": 1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 0,
       "max": 100
@@ -532,16 +532,16 @@ ServerEvents.recipes(event => {
       "count": 1
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0,
       "max": 1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 0,
       "max": 100

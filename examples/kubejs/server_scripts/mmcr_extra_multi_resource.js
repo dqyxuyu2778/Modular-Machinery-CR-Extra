@@ -3,11 +3,11 @@ ServerEvents.recipes(event => {
   if (!["mmcr_extra", "ae2", "astralsorcery", "appliedas", "thaumaturge", "thaumicenergistics_ce", "ae2effects", "neovitae", "apothic_enchanting", "nuclearcraftneohaul", "ars_nouveau", "pneumaticcraft", "create"].every(id => Platform.isLoaded(id))) return;
   event.custom({
   "type": "mmcr:machine_recipe",
-  "recipe_pool": "eotp_core:integration_example",
+  "recipe_pool": "mmcr_extra:integration_example",
   "tick_time": 40,
   "requirements": [
-    {"type": "eotp_core:essentia", "key": "thaumaturge:aer", "amount": 8},
-    {"type": "eotp_core:essentia", "key": "thaumaturge:terra", "amount": 4},
+    {"type": "mmcr_extra:essentia", "key": "thaumaturge:aer", "amount": 8},
+    {"type": "mmcr_extra:essentia", "key": "thaumaturge:terra", "amount": 4},
     {
       "type": "minecraft:item",
       "item": {
@@ -37,12 +37,12 @@ ServerEvents.recipes(event => {
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:aevitas",
       "amount": 100
     },
     {
-      "type": "eotp_core:lumen",
+      "type": "mmcr_extra:lumen",
       "key": "astralsorcery:discidia",
       "amount": 50
     },
@@ -61,42 +61,42 @@ ServerEvents.recipes(event => {
       "seconds": 5
     },
     {
-      "type": "eotp_core:spiritus",
+      "type": "mmcr_extra:spiritus",
       "spiritus": "raw",
       "amount": 1.25
     },
     {
-      "type": "eotp_core:spiritus",
+      "type": "mmcr_extra:spiritus",
       "spiritus": "invictus",
       "amount": 2.5
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:plains"
     },
     {
-      "type": "eotp_core:biome",
+      "type": "mmcr_extra:biome",
       "key": "minecraft:forest"
     },
     {
-      "type": "eotp_core:radiation",
+      "type": "mmcr_extra:radiation",
       "min": 0.001,
       "max": 0.1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "eterna",
       "min": 10,
       "max": 20
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "arcana",
       "min": 9.9,
       "max": 10.1
     },
     {
-      "type": "eotp_core:apotheosis",
+      "type": "mmcr_extra:apotheosis",
       "stat": "quanta",
       "min": 10,
       "max": 20
@@ -130,5 +130,5 @@ ServerEvents.recipes(event => {
       }
     }
   ]
-}).id("eotp_core:examples/multi_resource_dirt");
+}).id("mmcr_extra:examples/multi_resource_dirt");
 });

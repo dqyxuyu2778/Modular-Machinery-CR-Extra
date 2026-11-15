@@ -12,10 +12,10 @@ public final class PortReadings {
    case "meteor"->{lines.add(Component.translatable("gui.mmcr_extra.meteor_"+details));lines.add(Component.translatable("gui.mmcr_extra.meteor_space"));}
    case "element"->lines.add(Component.literal(details));
    case "ember"->lines.add(Component.translatable("gui.mmcr_extra.ember_stored",details));
-   case "biome"->lines.add(Component.translatable("gui.eotp_core.biome_count",details));
+   case "biome"->lines.add(Component.translatable("gui.mmcr_extra.biome_count",details));
    case "radiation"->lines.add(dev.mmcrextra.integration.optional.RadiationPresentation.reading(radiation));
-   case "spell"->{lines.add(Component.translatable("gui.eotp_core."+(amount>0?"casting":"ready")));lines.add(details.isEmpty()?Component.translatable("gui.eotp_core.spell_recipe"):Component.translatable("spell."+details.replace(':','.')));lines.add(Component.translatable("gui.eotp_core.cast_remaining",String.format(Locale.ROOT,"%.1f",amount/20.0)));}
-   default->{lines.add(Component.translatable("gui.eotp_core.buffer",amount));if(!details.isEmpty())for(String value:values)lines.add(Component.literal(value));}
+   case "spell"->{lines.add(Component.translatable("gui.mmcr_extra."+(amount>0?"casting":"ready")));lines.add(details.isEmpty()?Component.translatable("gui.mmcr_extra.spell_recipe"):Component.translatable("spell."+details.replace(':','.')));lines.add(Component.translatable("gui.mmcr_extra.cast_remaining",String.format(Locale.ROOT,"%.1f",amount/20.0)));}
+   default->{lines.add(Component.translatable("gui.mmcr_extra.buffer",amount));if(!details.isEmpty())for(String value:values)lines.add(Component.literal(value));}
   }return List.copyOf(lines);
  }
 }
