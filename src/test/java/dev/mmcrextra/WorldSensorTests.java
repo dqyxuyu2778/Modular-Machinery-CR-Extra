@@ -22,4 +22,17 @@ class WorldSensorTests {
  @Test void firstFourShareRowAndFifthWraps(){assertEquals(0,SensorRowLayout.height(0));for(int count=1;count<=4;count++)assertEquals(10,SensorRowLayout.height(count));assertEquals(20,SensorRowLayout.height(5));for(int i=0;i<4;i++)assertEquals(30,SensorRowLayout.cell(i,8,30,138).y());assertEquals(40,SensorRowLayout.cell(4,8,30,138).y());assertEquals(8,SensorRowLayout.cell(4,8,30,138).x());}
  @Test void columnsDoNotOverlapOrExceedNativeWidth(){for(int i=0;i<4;i++){var c=SensorRowLayout.cell(i,8,30,138);assertTrue(c.x()>=8);assertTrue(c.x()+c.width()<=146);if(i<3)assertEquals(c.x()+c.width(),SensorRowLayout.cell(i+1,8,30,138).x());}}
  @Test void hoverOutsideRowDoesNotShowAnyCondition(){for(int i=0;i<5;i++){var c=SensorRowLayout.cell(i,8,30,138);assertFalse(c.contains(c.x()-0.01,c.y()));assertFalse(c.contains(c.x()+c.width(),c.y()));assertFalse(c.contains(c.x(),c.y()-0.01));assertFalse(c.contains(c.x(),c.y()+c.height()));assertTrue(c.contains(c.x()+0.01,c.y()+0.01));}}
+
+ @Test void sparseGroupsUseFullRowWithoutStealingHits() {
+  for(int count=1; count<=5; ++count) {
+   for(int i=0;i<count;++i) {
+    var cell=SensorRowLayout.cell(i,count,8,30,137);
+    assertTrue(cell.contains(cell.x()+0.5,cell.y()+0.5));
+    if(i+1==count||i%4==3) assertEquals(145,cell.x()+cell.width());
+    else assertEquals(cell.x()+cell.width(), SensorRowLayout.cell(i+1,count,8,30,137).x());
+    for(int j=0;j<count;j++) if(i!=j)
+      assertFalse(SensorRowLayout.cell(j,count,8,30,137).contains(cell.x()+0.5,cell.y()+0.5));
+   }
+  }
+ }
 }

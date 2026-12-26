@@ -24,13 +24,13 @@ public record ApotheosisRequirement(ApotheosisStat stat,double minimum,double ma
  public RecipeModifier.IOType io(){return RecipeModifier.IOType.INPUT;}
  public static void register(){RequirementHandlerRegistry.register(TYPE);}
  public boolean matches(ApotheosisStats.Reading r){return r.valid()&&r.value(stat)>=minimum&&r.value(stat)<=maximum;}
- public static final class Handler implements RequirementHandler<ApotheosisRequirement>{
+ public static final class Handler implements dev.mmcrextra.integration.SensorPlan.Handler<ApotheosisRequirement>{
   public RequirementPlan plan(ApotheosisRequirement r,List<MachineCapability> caps,PlanningContext c){
    var ports=caps.stream().filter(CorePortCapability.class::isInstance).map(CorePortCapability.class::cast).map(cap->cap.port).filter(p->p.portKind==CorePortKind.APOTHEOSIS_SENSOR).distinct().toList();
    var failure=RequirementHandlerSupport.blocked(r,c,BuiltinFailureReasons.MISSING_INPUT,Map.of("stat",r.stat.getSerializedName(),"min",ApotheosisStat.format(r.minimum),"max",ApotheosisStat.format(r.maximum)));
    if(ports.stream().noneMatch(p->r.matches(ApotheosisStats.read(p))))return new RequirementPlan(c.requirementIndex(),0,List.of(),failure);
    var check=new InputValidationOperation(()->ports.stream().anyMatch(p->r.matches(ApotheosisStats.read(p)))?CapabilityResult.successful():CapabilityResult.failure(failure));
-   return new RequirementPlan(c.requirementIndex(),c.requestedParallelism(),List.of(check),null);
+   return dev.mmcrextra.integration.SensorPlan.deferred(c, check);
   }
  }
 }

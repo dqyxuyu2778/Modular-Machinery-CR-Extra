@@ -22,6 +22,15 @@ public final class LumenPort extends NativeStoragePort implements ResourceDemand
  public LumenPort(BlockPos p,BlockState s,CorePortKind k){super(p,s,k);}
  private static Lumen lumen(ResourceLocation id){return RegistriesAS.REGISTRY_LUMEN.get(id);}
  @Override public boolean acceptsResource(ResourceLocation id){var l=lumen(id);return l!=null&&l!=LumenAS.NONE.get();}
+ @Override public java.util.Map<ResourceLocation,cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact> availability(ResourceLocation family) {
+  var facts = new java.util.HashMap<ResourceLocation,cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact>();
+  for (var stack : contents.getLumenStacks()) {
+   if (!stack.isEmpty()) facts.put(RegistriesAS.REGISTRY_LUMEN.getKey(stack.getLumen()),
+      new cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact(stack.getAmount(),0,-stack.getAmount()));
+  }
+  facts.put(family,signalFact());
+  return facts;
+ }
  @Override public long capacity(){return CAPACITY_PER_TYPE*Math.max(1,RegistriesAS.REGISTRY_LUMEN.size()-1);}
  @Override public long storedAmount(){return contents.getLumenStacks().stream().mapToLong(LumenStack::getAmount).sum();}
  @Override public long amount(ResourceLocation id){return acceptsResource(id)?contents.getLumenStack(lumen(id)).map(LumenStack::getAmount).orElse(0):0;}

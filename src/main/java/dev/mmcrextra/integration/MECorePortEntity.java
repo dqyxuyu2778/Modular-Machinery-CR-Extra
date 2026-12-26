@@ -1,5 +1,10 @@
 package dev.mmcrextra.integration;
 import appeng.api.config.Actionable;
+import dev.mmcrextra.integration.me.InterfaceReservations;
+import dev.mmcrextra.integration.me.ResourceKeys;
+import net.minecraft.resources.ResourceLocation;
+import cn.howxu.mmcr.api.capability.plan.PlanningReservations;
+import cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact;
 import appeng.api.stacks.*;
 import appeng.helpers.InterfaceLogic;
 import appeng.helpers.InterfaceLogicHost;
@@ -16,11 +21,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.*;
 /** The real AE interface owns stock planning, ticking, storage and amount editing. */
-public class MECorePortEntity extends CorePortEntity implements appeng.me.helpers.IGridConnectedBlockEntity, InterfaceLogicHost {
+public class MECorePortEntity extends CorePortEntity implements appeng.me.helpers.IGridConnectedBlockEntity, InterfaceLogicHost, CorePortCapability.Slotted {
  private final InterfaceLogic logic;
  private appeng.api.networking.IManagedGridNode node;
  private CompoundTag nodeData=new CompoundTag();
- private boolean destroyed;
+ private boolean destroyed, wasOnline;
  private final GenericStackInv legacyConfig=new GenericStackInv(null,MARK_SLOTS);
 
  public MECorePortEntity(BlockPos pos,BlockState state,CorePortKind kind){
@@ -48,11 +53,47 @@ public class MECorePortEntity extends CorePortEntity implements appeng.me.helper
  @Override public void returnToMainMenu(Player p,ISubMenu sub){MenuOpener.returnTo(supportsMark()?AE2MenuTypes.INTERFACE:dev.mmcrextra.integration.me.MERegistration.OUTPUT_MENU.get(),p,sub.getLocator());}
  @Override public void saveChanges(){changed();}
  public void networkChanged(){if(logic!=null&&getMainNode().getGrid()!=null)logic.gridChanged();}
- public void networkStateChanged(){if(logic!=null&&getMainNode().hasGridBooted())logic.notifyNeighbors();}
+ public void networkStateChanged() {
+  if (logic == null || node == null || destroyed) return;
+  if (node.hasGridBooted()) logic.notifyNeighbors();
+  boolean active = node.isActive();
+  if (wasOnline != active) {
+   wasOnline = active;
+   signalChanged();
+  }
+ }
  public GenericStackInv markConfig(){return logic==null?legacyConfig:logic.getConfig();}
  public void mark(AEKey key){if(supportsMark()&&(key==null||acceptsKey(key)))markConfig().setStack(0,key==null?null:new GenericStack(key,slotCapacity()));}
  public List<GenericStack> storedStacks(){if(logic==null)return java.util.List.<GenericStack>of();var out=new ArrayList<GenericStack>();for(int i=0;i<logic.getStorage().size();i++){var stack=logic.getStorage().getStack(i);if(stack!=null)out.add(stack);}return out;}
- @Override public long storedAmount(){return storedStacks().stream().mapToLong(GenericStack::amount).sum();}
+ @Override public long storedAmount() {
+  if (logic == null) return 0;
+  var storage = logic.getStorage();
+  long total = 0;
+  for (int slot = 0; slot < storage.size(); slot++) total += storage.getAmount(slot);
+  return total;
+ }
+
+ @Override public long slottedAvailable(ResourceLocation id, boolean insert, PlanningReservations plan) {
+  return logic == null ? 0 : InterfaceReservations.available(logic.getStorage(),
+          ResourceKeys.key(portKind.family(), id), insert, plan);
+ }
+ @Override public boolean reserveSlots(ResourceLocation id, long amount, boolean insert, PlanningReservations plan) {
+  return logic != null && InterfaceReservations.reserve(logic.getStorage(),
+          ResourceKeys.key(portKind.family(), id), amount, insert, plan);
+ }
+ @Override public Map<ResourceLocation, Fact> availability(ResourceLocation family) {
+  if (logic == null) return Map.of();
+  var storage = logic.getStorage();
+  var facts = new HashMap<ResourceLocation, Fact>();
+  for (int slot = 0; slot < storage.size(); slot++) {
+   var key = storage.getKey(slot);
+   if (key == null) continue;
+   long n = facts.getOrDefault(key.getId(), Fact.EMPTY).quantity() + storage.getAmount(slot);
+   facts.put(key.getId(), new Fact(n, 0, -n));
+  }
+  facts.put(family, signalFact());
+  return facts;
+ }
  public long amount(AEKey key){return logic==null?0:logic.getStorage().extract(key,Long.MAX_VALUE,Actionable.SIMULATE,null);}
  public long move(AEKey key,long n,boolean insert,boolean simulate){if(logic==null)return 0;if(n<=0||!acceptsKey(key))return 0;var action=simulate?Actionable.SIMULATE:Actionable.MODULATE;return insert?logic.getStorage().insert(key,n,action,null):logic.getStorage().extract(key,n,action,null);}
  @Override public String details(){return storedStacks().stream().map(s->s.what().getDisplayName().getString()+": "+s.amount()).collect(java.util.stream.Collectors.joining("; "));}

@@ -1,5 +1,7 @@
 package dev.mmcrextra.pattern;
 import dev.mmcrextra.MMCRExtra;
+import cn.howxu.mmcr.compat.appliedenergistics2.loaded.menu.PatternInterfaceMenu;
+import cn.howxu.mmcr.compat.appliedenergistics2.InterfaceScreenTitles;
 import appeng.api.AECapabilities;
 import appeng.api.inventories.InternalInventory;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
@@ -17,7 +19,9 @@ public final class PatternExpansion {
  public static final List<ExtraPatternKind> KINDS=List.of(new ExtraPatternKind("pattern_interface_144",144,false),new ExtraPatternKind("pattern_interface_ii_9",9,true),new ExtraPatternKind("pattern_interface_ii_36",36,true),new ExtraPatternKind("pattern_interface_ii_144",144,true));
  public static final Map<ExtraPatternKind,DeferredHolder<BlockEntityType<?>,BlockEntityType<PatternInterfaceBlockEntity>>> TYPES=new LinkedHashMap<>();
  public static final List<DeferredItem<BlockItem>> ITEMS=new ArrayList<>();
- public static final DeferredHolder<MenuType<?>,MenuType<ExtraPatternMenu>> MENU=MMCRExtra.MENUS.register("expanded_pattern",()->MenuTypeBuilder.create(ExtraPatternMenu::new,PatternProviderLogicHost.class).buildUnregistered(MMCRExtra.extraId("expanded_pattern")));
+ public static final DeferredHolder<MenuType<?>,MenuType<PatternInterfaceMenu>> MENU=MMCRExtra.MENUS.register("expanded_pattern",()->MenuTypeBuilder.create(PatternInterfaceMenu::new,PatternProviderLogicHost.class)
+      .withMenuTitle(host -> InterfaceScreenTitles.titleFor(host,net.minecraft.network.chat.Component.empty()))
+      .buildUnregistered(MMCRExtra.extraId("expanded_pattern")));
  public static void register(IEventBus bus){
   for(var k:KINDS){
    var block=MMCRExtra.EXTRA_BLOCKS.register(k.id(),()->new ExtraPatternBlock(k,()->TYPES.get(k).get(),BlockBehaviour.Properties.of().strength(3.5F)));
@@ -25,7 +29,12 @@ public final class PatternExpansion {
    ITEMS.add(MMCRExtra.EXTRA_ITEMS.register(k.id(),()->new BlockItem(block.get(),new Item.Properties())));
   }
   bus.addListener(PatternExpansion::capabilities);
-  net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BufferedPatternQueue::afterServerTick);
+  var events = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+  events.addListener(BufferedPatternQueue::afterServerTick);
+  events.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent event) -> {
+   if(event.getPlayer()==null)BufferedPatternQueue.reloaded();
+  });
+  events.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> BufferedPatternQueue.clearScheduled());
  }
  private static void capabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent e){
   for(var t:TYPES.values()){

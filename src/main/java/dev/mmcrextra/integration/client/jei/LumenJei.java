@@ -18,4 +18,18 @@ public final class LumenJei {
  public static LumenIngredientRenderer renderer(CoreRequirement r){return new LumenIngredientRenderer(LumenIngredientRenderer.Display.SHORT_BAR,LumenIngredientRenderer.TooltipMode.SHOW_AMOUNT,(int)r.amount());}
  public static void draw(MachineRecipeDisplay r,MachineRecipeLayout l,GuiGraphics g){var reqs=requirements(r);for(int i=0;i<reqs.size();i++)renderer(reqs.get(i)).render(g,stack(reqs.get(i)),4+54*(i%3),top(r,l)+12*(i/3)+2);}
  public static void appendTooltip(ITooltipBuilder t,MachineRecipeDisplay r,MachineRecipeLayout l,double x,double y){var reqs=requirements(r);for(int i=0;i<reqs.size();i++){int left=4+54*(i%3),top=top(r,l)+12*(i/3)+2;var renderer=renderer(reqs.get(i));if(x>=left&&x<left+renderer.getWidth()&&y>=top&&y<top+renderer.getHeight())renderer.getTooltip(stack(reqs.get(i)),TooltipFlag.Default.NORMAL).forEach(t::add);}}
+ static void compact(MachineRecipeDisplay display, java.util.List<RecipeDetails.Row> rows) {
+  for (var req : requirements(display)) {
+   var bar = renderer(req);
+   var value = stack(req);
+   var tooltip = bar.getTooltip(value, TooltipFlag.Default.NORMAL);
+   var label = tooltip.isEmpty() ? net.minecraft.network.chat.Component.literal(req.key().toString()) : tooltip.getFirst();
+   rows.add(new RecipeDetails.Row(label, null, tooltip, (g, x, y, width) -> {
+    bar.render(g, value, x, y);
+    var font = net.minecraft.client.Minecraft.getInstance().font;
+    if (bar.getWidth() + font.width(label) + 4 <= width)
+     g.drawString(font, label, x + bar.getWidth() + 4, y, 0xff403e53, false);
+   }));
+  }
+ }
 }

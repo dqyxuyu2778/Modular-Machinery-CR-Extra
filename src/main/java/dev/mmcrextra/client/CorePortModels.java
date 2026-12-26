@@ -1,19 +1,47 @@
 package dev.mmcrextra.client;
-import dev.mmcrextra.*;
-import dev.mmcrextra.integration.*;
-import cn.howxu.mmcr.client.model.*;
+
 import cn.howxu.mmcr.api.machine.MachineAppearanceSpec;
+import cn.howxu.mmcr.client.model.*;
 import com.google.common.collect.ImmutableList;
+import dev.mmcrextra.MMCRExtra;
+import dev.mmcrextra.integration.CorePortBlock;
+import dev.mmcrextra.integration.CorePortKind;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import java.util.*;
+
+import java.util.EnumSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
 public final class CorePortModels {
- private static final Map<Block,RuntimeBlockModelDefinition> CACHE=new IdentityHashMap<>();
- public static RuntimeBlockModelDefinition definition(CorePortBlock block){return CACHE.computeIfAbsent(block,b->{
-  var k=(CorePortKind)block.kind();String base=k.family().equals("essentia")?"fluid":(k.family().equals("lumen")||k.family().equals("spiritus")||k.family().equals("element")||k.family().equals("ember")||k.family().equals("soul_energy"))?"energy":"item";
-  var overlays=k.me?ImmutableList.of(ResourceLocation.parse("mmcr:block/appliedenergistics2/"+(k.output?"ae2_output":"ae2_input"))):ImmutableList.of(ResourceLocation.parse("mmcr:block/overlay/base/"+base),ResourceLocation.parse("mmcr:block/overlay/direction/"+(k.output?"output":"input")));
-  var desc=new DynamicOverlayItemModel.Description(DynamicOverlayBakedModel.Kind.PORT,null,k,ResourceLocation.parse("mmcr:block/dynamic_io_port"),MachineAppearanceSpec.defaults().formedPortTextureSource(),overlays,null,EnumSet.allOf(Direction.class));
-  return new RuntimeBlockModelDefinition(b,k.id(),DynamicOverlayBakedModel.Kind.PORT,new RuntimeMachineModelRegistry.RuntimeBlockStateDefinition(k.resourceId(),List.of(new RuntimeMachineModelRegistry.RuntimeVariant("",DynamicOverlayModelLoader.PORT_ID))),desc);
- });}
+    private static final Map<Block, RuntimeBlockModelDefinition> CACHE = new IdentityHashMap<>();
+
+    public static RuntimeBlockModelDefinition definition(CorePortBlock block) {
+        return CACHE.computeIfAbsent(block, b -> {
+            var kind = (CorePortKind) block.kind();
+            var insert = MMCRExtra.extraId("block/overlay/port/" + kind.id());
+            // The original ME frame/direction animation remains a separate native layer.
+            // Never bake the casing into the insert: MMCR resolves the machine's CTM base.
+            var overlays = kind.me
+                    ? ImmutableList.of(ResourceLocation.parse("mmcr:block/appliedenergistics2/"
+                            + (kind.output ? "ae2_output" : "ae2_input")), insert)
+                    // An 8x8 direction ring would obscure the Dragonforge jaws. Retain the
+                    // native casing and resolve the input pulse from a separate tip mask.
+                    : kind == CorePortKind.DRAGON_BREATH_INPUT
+                    ? ImmutableList.of(insert, MMCRExtra.extraId("block/overlay/port/" + kind.id() + "_light"))
+                    : ImmutableList.of(insert, ResourceLocation.parse("mmcr:block/overlay/direction/"
+                            + (kind.output ? "output" : "input")));
+            var description = new DynamicOverlayItemModel.Description(
+                    DynamicOverlayBakedModel.Kind.PORT, null, kind,
+                    ResourceLocation.parse("mmcr:block/dynamic_io_port"),
+                    MachineAppearanceSpec.defaults().formedPortTextureSource(),
+                    overlays, null, EnumSet.allOf(Direction.class));
+            return new RuntimeBlockModelDefinition(b, kind.id(), DynamicOverlayBakedModel.Kind.PORT,
+                    new RuntimeMachineModelRegistry.RuntimeBlockStateDefinition(kind.resourceId(),
+                            List.of(new RuntimeMachineModelRegistry.RuntimeVariant(
+                                    "", DynamicOverlayModelLoader.PORT_ID))), description);
+        });
+    }
 }

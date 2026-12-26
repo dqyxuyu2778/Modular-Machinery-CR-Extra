@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mmcr_extra:mmcr_lumen_input"
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

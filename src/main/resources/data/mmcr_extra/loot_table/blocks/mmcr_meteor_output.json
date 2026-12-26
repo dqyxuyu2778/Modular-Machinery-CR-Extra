@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "mmcr_extra:mmcr_meteor_output"
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

@@ -10,6 +10,11 @@ public final class SoulEnergyPort extends CorePortEntity {
  public CursedCageBlockEntity cage(){if(level==null||!level.getBlockState(worldPosition.below()).is(ModBlocks.CURSED_CAGE_BLOCK.get()))return null;return level.getBlockEntity(worldPosition.below()) instanceof CursedCageBlockEntity c&&!c.getItem().isEmpty()?c:null;}
  public Object supplyIdentity(){var c=cage();if(c==null)return this;var owner=c.getOwner();return owner!=null?owner:c;}
  @Override public long storedAmount(){var c=cage();return c==null?0:Math.max(0,c.getSouls());}
+ private long lastSouls=Long.MIN_VALUE;
+ @Override public void refreshSensors(){
+  long current=storedAmount();
+  if(lastSouls!=current){lastSouls=current;signalChanged();}
+ }
  public boolean consume(long n){var c=cage();if(n<=0||n>Integer.MAX_VALUE||c==null||c.getSouls()<n)return false;c.decreaseSouls((int)n);changed();return true;}
  @Override public String details(){return cage()==null?"missing":"connected";}
 }

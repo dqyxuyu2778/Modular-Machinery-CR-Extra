@@ -1,10 +1,18 @@
 # Modular Machinery CR Extra
 
-当前版本 **0.1.11-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
+当前版本 **0.1.24-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
 
 ## 安装
 
-安装 MMCR 0.1.7 和本模组。JEI、Jade 与各联动均可选。原整合包升级时，同时将旧 EOTP_core 0.0.1 替换为配套的 EOTP_core 0.0.2；旧版包含同名舱室，不能与本附属并用。
+安装 MMCR 0.2.6+dev-9b20979ad 和本模组。JEI、Jade 与各联动均可选。本次整包配套版本为 EOTP_core 0.0.259-dev、Applied Effect 0.1.2、AE2 19.2.19。保留 0.1.12 的 mmcr_extra 物品、方块与需求标识。请同时替换依赖旧版 MMCR 的扩展。
+
+### 0.2.6 联动
+
+- 通过 MMCR 的 InterfaceFamilyContributor 接入 ME 样板。输入使用原生隔离与支付策略，输出按资源身份和数量聚合。所有 ME 预检都在同一计划内按物理仓的槽号逐项模拟，保留九个标记槽与 AE 补货逻辑。
+- 普通辉光检测和 ME 辉光消耗使用独立能力。库存变化与网络变化唤醒控制器，群系仓同一世界、区块、游戏刻共用读数。传感仓自己的采样间隔保留。批处理按当前组件快照建立索引，档位仍然实时读取。
+- 端口复用原生输入隔离、按钮和文本布局。ME 样板界面保留 AE2 或 ExtendedAE 的样板槽、原生退料按钮与工具栏。仅 Extra 扩容口增加分页状态。II 型显示尚在本地、已托管、关联运行和退回状态。详见 [批处理、附件与样板](docs/mission3.md)。
+- JEI 使用 RecipeDetails 与原生材料适配器。SMALL 与 MEDIUM 首行保留原生耗时，附加信息过多时悬停查看。BIG 保留神化、灵质、辉光和环境条件的专用显示。
+- 编译使用 Java 21。可用 -PmmcrJar=绝对路径 指向本版 MMCR，或让 Gradle 从整合包 mods 中匹配单个文件。可用 `-PmodsDir=目录` 指向本地联动模组目录，通过 `-PiceAndFireJar=文件` 和 `-PelementalcraftJar=文件` 指定冰火与元素工艺的编译依赖。下文的历史版本记录与旧版测试报告不代表当前版本的实测结果。
 
 0.1.11 测试版将本附属拥有的旧 `eotp_core` 舱室、资源和配方需求标识统一迁移至 `mmcr_extra`，不提供旧存档映射。升级时同时更新 examples 中的 KubeJS 脚本；旧舱室、配方和样板须按新 ID 重建。模组继续独立于 Core。见 [迁移说明与验证](docs/namespace-0.1.11.md)。下方旧版本章节描述历史行为，以本段为准。
 

@@ -14,6 +14,12 @@ public class EssentiaPort extends CorePortEntity implements IEssentiaConduit {
  public static ResourceLocation id(Holder<IAspect> aspect){return aspect.unwrapKey().orElseThrow().location();}
  @Override public void onLoad(){super.onLoad();reservoir.setLevel(level);}
  @Override public boolean acceptsResource(ResourceLocation id){return level!=null&&aspect(level.registryAccess(),id)!=null;}
+ @Override public java.util.Map<ResourceLocation,cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact> availability(ResourceLocation family) {
+  var facts=new java.util.HashMap<ResourceLocation,cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact>();
+  for(var entry:reservoir.contents().entries())facts.put(id(entry.aspect()),new cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact(entry.amount(),0,-entry.amount()));
+  facts.put(family,signalFact());
+  return facts;
+ }
  @Override public long capacity(){return 256;}
  @Override public long storedAmount(){return reservoir.getStoredAmount();}
  @Override public String details(){return reservoir.contents().entries().stream().map(e->com.leclowndu93150.thaumaturge.api.aspect.AspectComponents.trueName(e.aspect()).getString()+": "+e.amount()).collect(java.util.stream.Collectors.joining(";"));}

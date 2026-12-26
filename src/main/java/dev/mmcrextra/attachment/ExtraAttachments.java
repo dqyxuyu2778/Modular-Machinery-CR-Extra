@@ -41,21 +41,75 @@ public final class ExtraAttachments {
   return new BlockPredicate.OfBlock(BuiltInRegistries.BLOCK.get(name));
  }
  public static boolean has(ResourceLocation id){return definitions.containsKey(id);}
- public static Selection select(MachineControllerBlockEntity controller,Machine machine,BlockArray base,Direction facing,Direction roll){
-  var list=definitions.get(machine.registryName());if(list==null||controller.getLevel()==null)return new Selection(base,Set.of(),List.of());
-  var registration=MachineDefinitions.getRegistration(machine.registryName());if(registration==null||!registration.allowModifiers())list=list.stream().map(d->new Definition(d.id,d.pattern,d.requires,d.conflicts,List.of())).toList();
-  var matches=new TreeSet<String>();var patterns=new HashMap<String,BlockArray>();var deps=new HashMap<String,Set<String>>();var conflicts=new HashMap<String,Set<String>>();
-  for(var d:list){deps.put(d.id,d.requires);conflicts.put(d.id,d.conflicts);var rotated=BlockArrayCache.get(d.pattern,facing,roll);
-   // Main/ancestor overlap is inherited rather than requiring old blocks under an upgrade.
-   var unique=new LinkedHashMap<>(rotated.pattern());base.pattern().keySet().forEach(unique::remove);
-   for(String dep:d.requires)for(var parent:list)if(parent.id.equals(dep))BlockArrayCache.get(parent.pattern,facing,roll).pattern().keySet().forEach(unique::remove);
-   var probe=new BlockArray(unique);patterns.put(d.id,rotated);
-   boolean loaded=unique.keySet().stream().allMatch(p->controller.getLevel().hasChunkAt(controller.getBlockPos().offset(p)));
-   if(loaded&&!unique.isEmpty()&&StructureMatcher.matchesRotated(probe,controller.getLevel(),controller.getBlockPos()))matches.add(d.id);
+ /** Owned by one controller. Stores only declarations and offsets. World state is always read live. */
+ public static final class Matcher {
+  private record Probe(Definition def, BlockArray rotated, BlockArray check, List<BlockPos> offsets) {}
+  private BlockArray base;
+  private Direction facing, roll;
+  private List<Definition> declared;
+  private List<Probe> probes;
+  private Map<String, Set<String>> requires, conflicts;
+  private Selection last;
+  private long lastMask;
+
+  private void compile(List<Definition> definitions, BlockArray base, Direction facing, Direction roll) {
+   this.base = base;
+   this.facing = facing;
+   this.roll = roll;
+   this.declared = definitions;
+   this.last = null;
+   requires = new LinkedHashMap<>();
+   conflicts = new LinkedHashMap<>();
+   var patterns = new LinkedHashMap<String,BlockArray>();
+   for (var d : definitions) {
+    requires.put(d.id, d.requires);
+    conflicts.put(d.id, d.conflicts);
+    patterns.put(d.id, BlockArrayCache.get(d.pattern, facing, roll));
+   }
+   probes = new ArrayList<>(definitions.size());
+   for (var d : definitions) {
+    var rotated = patterns.get(d.id);
+    var unique = new LinkedHashMap<>(rotated.pattern());
+    unique.keySet().removeAll(base.pattern().keySet());
+    for (String dependency : d.requires) {
+     var parent = patterns.get(dependency);
+     if (parent != null) unique.keySet().removeAll(parent.pattern().keySet());
+    }
+    probes.add(new Probe(d, rotated, new BlockArray(unique), List.copyOf(unique.keySet())));
+   }
   }
-  var active=AttachmentGraph.resolve(matches,deps,conflicts);var merged=new LinkedHashMap<>(base.pattern());var tags=new LinkedHashMap<>(base.tagsByPosition());
-  for(var d:list)if(active.contains(d.id)){var pattern=patterns.get(d.id);pattern.pattern().forEach(merged::putIfAbsent);pattern.tagsByPosition().forEach(tags::putIfAbsent);}
-  var result=new BlockArray(merged,tags,base.symbolsByPosition());return new Selection(result.equals(base)?base:result,active,list);
+
+  public Selection select(MachineControllerBlockEntity host, Machine machine, BlockArray base,
+                          Direction facing, Direction roll) {
+   var current = definitions.get(machine.registryName());
+   var level = host.getLevel();
+   if (current == null || level == null) return new Selection(base, Set.of(), List.of());
+   if (current != declared || base != this.base || facing != this.facing || roll != this.roll)
+    compile(current, base, facing, roll);
+   long mask = 0;
+   var origin = host.getBlockPos();
+   next: for (int i = 0; i < probes.size(); i++) {
+    var probe = probes.get(i);
+    if (probe.offsets.isEmpty()) continue;
+    for (int j=0; j<probe.offsets.size(); j++)
+     if (!level.hasChunkAt(origin.offset(probe.offsets.get(j)))) continue next;
+    if (StructureMatcher.matchesRotated(probe.check, level, origin)) mask |= 1L << i;
+   }
+   if (last != null && lastMask == mask) return last;
+   var matches = new TreeSet<String>();
+   for (int i=0; i<probes.size(); i++) if ((mask & (1L << i)) != 0) matches.add(probes.get(i).def.id);
+   var active = AttachmentGraph.resolve(matches, requires, conflicts);
+   lastMask = mask;
+   if (last != null && last.active.equals(active)) return last;
+   if (active.isEmpty()) return last = new Selection(base, active, declared);
+   var merged = new LinkedHashMap<>(base.pattern());
+   var tags = new LinkedHashMap<>(base.tagsByPosition());
+   for (var probe : probes) if (active.contains(probe.def.id)) {
+    probe.rotated.pattern().forEach(merged::putIfAbsent);
+    probe.rotated.tagsByPosition().forEach(tags::putIfAbsent);
+   }
+   return last = new Selection(new BlockArray(merged, tags, base.symbolsByPosition()), active, declared);
+  }
  }
  public static Set<String> active(MachineControllerBlockEntity host){return host instanceof AttachmentHost h?h.extraActiveAttachments():Set.of();}
  public static CompiledMachinePattern compiled(CompiledMachinePattern old,BlockArray pattern,Direction facing){

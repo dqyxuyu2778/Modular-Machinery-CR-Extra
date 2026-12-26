@@ -80,4 +80,9 @@ public record SpiritusRequirement(SpiritusType spiritus, double amount, List<Str
             return new RequirementPlan.OperationPlan(List.of(operation), null);
         }
     }
+
+    @Override public cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy execution() {
+        return cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy.START_MATERIAL;
+    }
+    @Override public float consumptionProbability() { return 1F; }
 }

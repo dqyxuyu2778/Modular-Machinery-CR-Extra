@@ -24,4 +24,11 @@ public record SoulEnergyRequirement(long amount,List<String> tags) implements Ma
    return new RequirementPlan.OperationPlan(List.of(new NativeCapabilityOperation(){boolean done;public CapabilityResult commit(){if(done)return CapabilityResult.successful();for(var e:allocated.entrySet())if(e.getKey().storedAmount()<e.getValue())return CapabilityResult.failure(blocked(r,c));for(var e:allocated.entrySet())if(!e.getKey().consume(e.getValue()))return CapabilityResult.failure(blocked(r,c));done=true;return CapabilityResult.successful();}}),null);
   }
  }
+
+    @Override public cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy execution() {
+        return cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy.START_MATERIAL;
+    }
+    @Override public float consumptionProbability() { return 1F; }
+
+    @Override public long batchAmount(int duration) { return amount; }
 }

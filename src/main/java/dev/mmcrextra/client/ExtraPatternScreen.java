@@ -1,42 +1,49 @@
 package dev.mmcrextra.client;
-import dev.mmcrextra.pattern.*;
-import appeng.client.gui.implementations.PatternProviderScreen;
+
 import appeng.client.gui.style.StyleManager;
 import appeng.client.gui.widgets.IconButton;
 import appeng.client.gui.Icon;
-import appeng.menu.SlotSemantics;
-import cn.howxu.mmcr.compat.appliedenergistics2.loaded.client.InputIsolationButton;
-import cn.howxu.mmcr.internal.menu.InputIsolationMenuState;
-import net.minecraft.world.entity.player.Inventory;
+import dev.mmcrextra.pattern.ExtraPatternMenu;
+import dev.mmcrextra.pattern.PatternExpansion;
+import cn.howxu.mmcr.compat.appliedenergistics2.loaded.client.PatternInterfaceScreen;
+import cn.howxu.mmcr.compat.appliedenergistics2.loaded.menu.PatternInterfaceMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import java.util.List;
-/** Uses the same AE2/EAE style documents and widgets as MMCR's native pattern interfaces. */
-public final class ExtraPatternScreen extends PatternProviderScreen<ExtraPatternMenu> {
- private final InputIsolationButton isolationButton;
- private int isolationGestureButton=-1;
- public ExtraPatternScreen(ExtraPatternMenu menu,Inventory inventory,Component title){
-  super(menu,inventory,title,StyleManager.loadStyleDoc(menu.pageSize()==36?"/screens/ex_pattern_provider.json":"/screens/pattern_provider.json"));
-  setTextContent(TEXT_ID_DIALOG_TITLE,menu.host.getBlockState().getBlock().getName());
-  if(menu.kind.buffered())addToLeftToolbar(new IconButton(b->send(80)){
-   protected Icon getIcon(){return Icon.BACK;}
-   public List<Component> getTooltipMessage(){return List.of(Component.translatable("gui.mmcr_extra.return_buffer"),Component.translatable("gui.mmcr_extra.queued",menu.queued));}
-  });
-  if(menu.pages()>1)addToLeftToolbar(new IconButton(b->send(100+(menu.page+1)%menu.pages())){
-   protected Icon getIcon(){return Icon.S_CYCLE;}
-   public List<Component> getTooltipMessage(){return List.of(Component.translatable("gui.mmcr_extra.pattern_page",menu.page+1,menu.pages()));}
-  });
-  isolationButton=new InputIsolationButton(enabled->send(enabled?InputIsolationMenuState.ENABLE:InputIsolationMenuState.DISABLE));
-  addToLeftToolbar(isolationButton);isolationButton.updateState(menu.isolation);
- }
- private void send(int id){if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id);setFocused(null);}
- @Override protected void init(){isolationGestureButton=-1;super.init();}
- @Override public boolean mouseClicked(double x,double y,int button){isolationGestureButton=-1;boolean isolation=(button==0||button==1)&&isolationButton.isMouseOver(x,y);boolean handled=super.mouseClicked(x,y,button);if(isolation&&handled){isolationGestureButton=button;setFocused(null);setDragging(false);}return handled;}
- @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){return button==isolationGestureButton||super.mouseDragged(x,y,button,dx,dy);}
- @Override public boolean mouseReleased(double x,double y,int button){if(button==isolationGestureButton){isolationGestureButton=-1;return true;}return super.mouseReleased(x,y,button);}
- @Override protected void updateBeforeRender(){
-  super.updateBeforeRender();isolationButton.updateState(menu.isolation);
-  var slots=menu.getSlots(SlotSemantics.ENCODED_PATTERN);
-  for(int i=0;i<slots.size();i++){var s=slots.get(i);((dev.mmcrextra.mixin.ExtraSlotPositionAccessor)(Object)s).extraX(8+(i%9)*18);((dev.mmcrextra.mixin.ExtraSlotPositionAccessor)(Object)s).extraY((menu.pageSize()==36?42:45)+(i%menu.pageSize()/9)*18);}
- }
- public static void register(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e){e.register(PatternExpansion.MENU.get(),ExtraPatternScreen::new);}
+
+public final class ExtraPatternScreen {
+    private ExtraPatternScreen() {}
+    public static void register(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) {
+        e.<PatternInterfaceMenu, PatternInterfaceScreen>register(PatternExpansion.MENU.get(), (menu,inventory,title) -> {
+            var pages = ExtraPatternMenu.of(menu);
+            var style = pages != null && pages.pageSize()==36
+                    ? "/screens/ex_pattern_provider.json" : "/screens/pattern_provider.json";
+            return new PatternInterfaceScreen(menu,inventory,title,StyleManager.loadStyleDoc(style));
+        });
+    }
+    public static IconButton pageButton(PatternInterfaceMenu menu,ExtraPatternMenu pages) {
+        return new IconButton(button -> {
+            var mc=Minecraft.getInstance();
+            int step = net.minecraft.client.gui.screens.Screen.hasShiftDown() ? -1 : 1;
+            if (mc.gameMode != null && mc.player != null && mc.player.containerMenu == menu)
+                mc.gameMode.handleInventoryButtonClick(menu.containerId,
+                        ExtraPatternMenu.PAGE + Math.floorMod(pages.page() + step, pages.pages()));
+        }) {
+            @Override protected Icon getIcon(){return net.minecraft.client.gui.screens.Screen.hasShiftDown() ? Icon.ARROW_LEFT : Icon.ARROW_RIGHT;}
+            @Override public List<Component> getTooltipMessage(){
+                return List.of(Component.translatable("gui.mmcr_extra.pattern_page",pages.page()+1,pages.pages()),
+                        Component.translatable("gui.mmcr_extra.pattern_page_hint").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        };
+    }
+    public static void layout(ExtraPatternMenu data) {
+        // Replicate the positions resolved by the native style (including resource-pack overrides).
+        var slots=data.patterns();
+        for (int i=data.pageSize();i<slots.size();i++){
+            var anchor=slots.get(i%data.pageSize());
+            var extra=(dev.mmcrextra.mixin.ExtraSlotPositionAccessor)(Object)slots.get(i);
+            extra.extraX(anchor.x);
+            extra.extraY(anchor.y);
+        }
+    }
 }

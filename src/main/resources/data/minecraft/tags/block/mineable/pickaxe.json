@@ -5,9 +5,18 @@
     "mmcr_extra:mmcr_dimension_sensor",
     "mmcr_extra:mmcr_moon_phase_sensor",
     "mmcr_extra:mmcr_time_sensor",
-    "mmcr_extra:mmcr_lumen_input",
-    "mmcr_extra:mmcr_element_input",
-    "mmcr_extra:mmcr_ember_input",
+    {
+      "id": "mmcr_extra:mmcr_lumen_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_element_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_ember_input",
+      "required": false
+    },
     {
       "id": "mmcr_extra:mmcr_soul_energy_input",
       "required": false
@@ -31,6 +40,26 @@
     },
     {
       "id": "mmcr_extra:pattern_interface_ii_144",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_optical_beam_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_dragon_breath_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_anvil_grid_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_vis_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_flux_input",
       "required": false
     }
   ]

@@ -2,8 +2,6 @@ package dev.mmcrextra.integration.me;
 import dev.mmcrextra.integration.*;
 import net.minecraft.core.*;
 import net.minecraft.world.level.block.state.BlockState;
-import appeng.api.stacks.GenericStack;
-import java.util.Objects;
 import com.leclowndu93150.thaumaturge.api.essentia.*;
 public final class MEEssentiaPort extends MECorePortEntity implements IEssentiaConduit {
  private final com.leclowndu93150.thaumaturge.content.essentia.reservoir.BlockEntityEssentiaReservoir conduit;
@@ -16,7 +14,12 @@ public final class MEEssentiaPort extends MECorePortEntity implements IEssentiaC
  public EssentiaPull pull(Direction d){return receivesOn(d)?conduit.pull(d):EssentiaPull.NONE;}
  public int pullThreshold(){return 24;}
  @Override public int roomFor(Holder<com.leclowndu93150.thaumaturge.api.aspect.IAspect> aspect,Direction side){return receivesOn(side)?(int)move(thaumicenergistics_ce.integration.ae2.AEssentiaKey.of(aspect),Integer.MAX_VALUE,true,true):0;}
- @Override public Holder<com.leclowndu93150.thaumaturge.api.aspect.IAspect> heldAspect(Direction side){if(!releasesOn(side))return null;return storedStacks().stream().map(GenericStack::what).filter(thaumicenergistics_ce.integration.ae2.AEssentiaKey.class::isInstance).map(k->thaumicenergistics_ce.integration.ae2.AEssentiaKeyType.aspectOf(level,k.getId())).filter(Objects::nonNull).findFirst().orElse(null);}
+ @Override public Holder<com.leclowndu93150.thaumaturge.api.aspect.IAspect> heldAspect(Direction side){if(!releasesOn(side))return null;var inventory=getInterfaceLogic().getStorage();
+  for(int i=0;i<inventory.size();i++) if(inventory.getKey(i) instanceof thaumicenergistics_ce.integration.ae2.AEssentiaKey k) {
+   var aspect=thaumicenergistics_ce.integration.ae2.AEssentiaKeyType.aspectOf(level,k.getId());
+   if(aspect!=null)return aspect;
+  }
+  return null;}
  @Override public int heldAmount(Direction side){var a=heldAspect(side);return a==null?0:(int)amount(thaumicenergistics_ce.integration.ae2.AEssentiaKey.of(a));}
  @Override public int insert(Holder<com.leclowndu93150.thaumaturge.api.aspect.IAspect> a,int n,Direction side,boolean simulate){return receivesOn(side)?(int)move(thaumicenergistics_ce.integration.ae2.AEssentiaKey.of(a),n,true,simulate):0;}
  @Override public int extract(Holder<com.leclowndu93150.thaumaturge.api.aspect.IAspect> a,int n,Direction side,boolean simulate){return releasesOn(side)?(int)move(thaumicenergistics_ce.integration.ae2.AEssentiaKey.of(a),n,false,simulate):0;}

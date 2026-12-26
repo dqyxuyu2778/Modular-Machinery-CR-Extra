@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.*;
+import cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact;
 /** Common MMCR hatch. Optional mod types must never appear in this class's API. */
 public class CorePortEntity extends IOPortBlockEntity {
  public final CorePortKind portKind;
@@ -40,9 +41,59 @@ public class CorePortEntity extends IOPortBlockEntity {
  public int slot(ResourceLocation key){return slots.computeIfAbsent(key,id->slots.size()+1);}
  public boolean hasBiome(ResourceLocation id){return biomes.contains(id);}
  public double radiation(){return radiation;}
- public void refreshSensors(){if(level instanceof ServerLevel l&&portKind==CorePortKind.BIOME_SENSOR){var found=new HashSet<ResourceLocation>();for(var section:l.getChunkAt(worldPosition).getSections())section.getBiomes().getAll(h->h.unwrapKey().ifPresent(k->found.add(k.location())));biomes=Set.copyOf(found);}}
- protected void changed(){notifyStorageChanged();notifyControllerOfInputChange();}
- public void tickCore(){if(level==null||level.isClientSide)return;casting.tick();if(++ticks%20==0){refreshSensors();notifyControllerOfInputChange();}}
+ private long signalVersion;
+ private static int reloadGeneration;
+ private int seenGeneration;
+
+ public static void invalidateReadings() {
+  BiomeSamples.reset();
+  reloadGeneration++;
+ }
+
+ /** Native availability diffs compare facts at the end of a transaction, not per wallet callback. */
+ public Map<ResourceLocation, Fact> availability(ResourceLocation family) {
+  long amount = storedAmount();
+  return Map.of(family, new Fact(amount, signalVersion, -amount + (portKind.output ? signalVersion : 0)));
+ }
+ protected final Fact signalFact() { return new Fact(0, signalVersion, signalVersion); }
+ protected final void signalChanged() {
+  if (!(level instanceof ServerLevel) || isRemoved()) return;
+  ++signalVersion;
+  notifyStorageChanged();
+ }
+ protected void changed() { notifyStorageChanged(); }
+
+ public void refreshSensors() {
+  if (level instanceof ServerLevel world && portKind == CorePortKind.BIOME_SENSOR) {
+   var current = BiomeSamples.read(world, worldPosition);
+   if (!current.equals(biomes)) { biomes = current; signalChanged(); }
+  }
+ }
+
+ // Let IOPortBlockEntity own link maintenance and auto-IO. Keep native sub-mod tick rates.
+ @Override protected void tick() {
+  super.tick();
+  if (seenGeneration != reloadGeneration) {
+   seenGeneration = reloadGeneration;
+   refreshSensors();
+   signalChanged();
+  }
+  tickCore();
+ }
+ public void tickCore() {
+  if (!(level instanceof ServerLevel)) return;
+  if (casting != SpellControl.NONE) {
+   int before = casting.remaining();
+   casting.tick();
+   if (before > 0 && casting.remaining() == 0) signalChanged();
+  }
+  switch (portKind) {
+   case BIOME_SENSOR, RADIATION_SENSOR, SPIRITUS_INPUT, APOTHEOSIS_SENSOR, SOUL_ENERGY_INPUT -> {
+    if (ticks++ % 20 == 0) refreshSensors();
+   }
+   default -> {} // Storage listeners and the grid already report real changes.
+  }
+ }
  @Override public void setRemoved(){casting.cancel();super.setRemoved();}
  @Override public void onChunkUnloaded(){casting.cancel();super.onChunkUnloaded();}
  public void openMenu(Player player){if(player instanceof net.minecraft.server.level.ServerPlayer p)p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,who)->new dev.mmcrextra.menu.PortMenu(id,inv,this),getBlockState().getBlock().getName()),worldPosition);}

@@ -46,4 +46,11 @@ public final class SpiritusJei {
   // Only the five bar rows are interactive, never the ornament or surrounding empty area.
   if(x>=left&&x<right)tooltip(r,ORDER.get(row)).forEach(t::add);
  }
+ static void compact(MachineRecipeDisplay display, List<RecipeDetails.Row> rows) {
+  for (var type : ORDER) {
+   if (amount(display, type) <= 0) continue;
+   var info = tooltip(display, type);
+   rows.add(new RecipeDetails.Row(info.getFirst().copy().append("  ").append(info.get(1)), null, info));
+  }
+ }
 }

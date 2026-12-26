@@ -5,11 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "SpellStartGateMixin",
-    "CorePatternInputMixin",
-    "CoreOutputMixin",
-    "CoreOneShotMixin",
-    "CoreConsumptionPlanMixin",
-    "CoreMaterialScopeMixin",
     "CoreInventoryFilterAccessor",
     "CoreInterfaceMenuPolicyMixin",
     "CorePatternEssentiaSupportMixin",
@@ -17,10 +12,22 @@
     "ExtraPatternMenuMixin",
     "BufferedCraftingMixin",
     "BufferedPatternEntityMixin",
-    "ExtraPatternBatchMixin",
+    "IntegratedControllerMixin",
+    "IntegratedComponentsMixin",
+    "SharedFactoryLedgerMixin",
+    "SharedFactoryRoundMixin",
+    "SharedFactoryQuoteMixin",
+    "SharedFactoryRestartMixin",
     "BatchParallelismMixin",
     "BatchCraftingMixin",
-    "AttachmentControllerMixin"
+    "AttachmentControllerMixin",
+    "CandidateViewMixin",
+    "PatternPagesMixin",
+    "SensorAdmissionMixin",
+    "RevivedBridgeMixin",
+    "RevivedPortalPoolsMixin",
+    "PortalRuntimeMixin",
+    "RevivedPortalScriptMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -29,10 +36,17 @@
     "CorePortModelMixin",
     "CoreNativeUpgradePanelMixin",
     "ExtraMetadataRecipePresentationMixin",
+    "AuraFixedTooltipMixin",
+    "AuraDetailTooltipMixin",
     "ExtraMetadataRecipeLayoutMixin",
-    "ExtraMetadataRecipeDisplayMixin",
     "ExtraSlotPositionAccessor",
-    "ExtraPatternModelMixin"
+    "ExtraPatternModelMixin",
+    "PatternPageScreenMixin",
+    "PatternRefundTooltipMixin",
+    "ExtraOutputLabelMixin",
+    "RevivedClientMixin",
+    "RevivedPortalLineMixin",
+    "RevivedManaIconMixin"
   ],
   "plugin": "dev.mmcrextra.OptionalMixins"
 }

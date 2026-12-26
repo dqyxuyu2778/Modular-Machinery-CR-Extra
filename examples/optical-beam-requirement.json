@@ -1,0 +1,7 @@
+{
+  "type": "mmcr_extra:optical_beam",
+  "beam_type": "visible",
+  "min_intensity": 16,
+  "from": "north",
+  "polarization": "vertical"
+}

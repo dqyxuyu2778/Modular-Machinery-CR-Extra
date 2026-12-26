@@ -28,31 +28,58 @@ public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,Res
   if(name.equals("spell")&&io!=RecipeModifier.IOType.OUTPUT)throw new IllegalArgumentException("Spells run after recipe completion, as outputs");
  }
  public static boolean nativeInput(ResourceLocation id){return id.getNamespace().equals(MMCRExtra.MOD_ID)&&List.of("element","ember","soul_energy").contains(id.getPath());}
- public static void register(){for(var name:List.of("biome","essentia","lumen","radiation","spell","element","ember")){if(!dev.mmcrextra.Integrations.family(name))continue;var id=List.of("element","ember").contains(name)?MMCRExtra.extraId(name):MMCRExtra.id(name);RequirementType<CoreRequirement> type=name.equals("lumen")?new LumenRequirementType():new RequirementType.Definition<CoreRequirement>(id,CODEC,new Handler());TYPES.put(id,type);RequirementHandlerRegistry.register(type);}}
+ public static void register(){for(var name:List.of("biome","essentia","lumen","radiation","spell","element","ember")){if(!dev.mmcrextra.Integrations.family(name))continue;var id=List.of("element","ember").contains(name)?MMCRExtra.extraId(name):MMCRExtra.id(name);RequirementType<CoreRequirement> type=name.equals("lumen")?new LumenRequirementType():new RequirementType.Definition<CoreRequirement>(id,CODEC,new Handler());if(name.equals("essentia") || name.equals("lumen")) cn.howxu.mmcr.api.recipe.InputScopeFamilies.isolated(id);
+  TYPES.put(id,type);RequirementHandlerRegistry.register(type);}}
  @Override public RequirementType<CoreRequirement> type(){return TYPES.get(kind);}
  public ResourceLocation resource(){return key;}
  private static boolean condition(CoreRequirement r,CorePortEntity p){return r.kind.getPath().equals("biome")?p.hasBiome(r.key):p.radiation()>=r.minimum&&p.radiation()<=r.maximum;}
  private static ExecutionStatus blocked(CoreRequirement r,PlanningContext c){return RequirementHandlerSupport.blocked(r,c,r.io==RecipeModifier.IOType.INPUT?BuiltinFailureReasons.MISSING_INPUT:BuiltinFailureReasons.MISSING_OUTPUT,Map.of("key",r.key.toString()));}
+ private boolean sensor() {
+  return kind.getPath().equals("biome") || kind.getPath().equals("radiation");
+ }
  public static final class Handler implements RequirementHandler<CoreRequirement> {
+  @Override public CapabilityResult checkStart(CoreRequirement r, List<MachineCapability> ports, PlanningContext c) {
+   return r.sensor() ? SensorPlan.preflight(this, r, ports, c) : CapabilityResult.successful();
+  }
   @Override public RequirementPlan plan(CoreRequirement r,List<MachineCapability> caps,PlanningContext c){
-   var ports=caps.stream().filter(CorePortCapability.class::isInstance).map(CorePortCapability.class::cast).map(cap->cap.port).distinct().toList();
-   if(r.kind.getPath().equals("biome")||r.kind.getPath().equals("radiation")){
-    if(ports.stream().noneMatch(p->condition(r,p)))return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
-    var op=new InputValidationOperation(()->{ports.forEach(CorePortEntity::refreshSensors);return ports.stream().anyMatch(p->condition(r,p))?CapabilityResult.successful():CapabilityResult.failure(blocked(r,c));});
-    return new RequirementPlan(c.requirementIndex(),c.requestedParallelism(),List.of(op),null);
+   String kind = r.kind.getPath();
+   if (r.sensor()) {
+    if (!readCondition(r,caps)) return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
+    var op = new InputValidationOperation(() -> readCondition(r,caps)
+            ? CapabilityResult.successful() : CapabilityResult.failure(blocked(r,c)));
+    return dev.mmcrextra.integration.SensorPlan.deferred(c, op);
    }
-   if(r.kind.getPath().equals("spell")){
-    var port=ports.stream().filter(p->p.casting.canCast(r.key,r.spellLevel,r.continuous)).findFirst().orElse(null);
-    if(port==null)return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
-    return new RequirementPlan(c.requirementIndex(),1,List.of((NativeCapabilityOperation)()->port.casting.start(r.key,r.spellLevel,r.continuous)?CapabilityResult.successful():CapabilityResult.failure(blocked(r,c))),null).preparedAt(1);
+   if (kind.equals("spell")) {
+    for (var capability : caps) {
+     if (!(capability instanceof CorePortCapability cap)) continue;
+     var cast = cap.port.casting;
+     if (cast.canCast(r.key, r.spellLevel, r.continuous))
+      return RequirementHandlerSupport.deferredPlan(c, 1, (count, reservations) ->
+              new RequirementPlan.OperationPlan(List.of((NativeCapabilityOperation)() ->
+          cast.start(r.key,r.spellLevel,r.continuous) ? CapabilityResult.successful() : CapabilityResult.failure(blocked(r,c))),null));
+    }
+    return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
    }
    ResourceLocation key;try{key=r.resource();}catch(Exception e){return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));}
-   var resources=caps.stream().filter(CoreResourceAccess.class::isInstance).map(CoreResourceAccess.class::cast).toList();
-   if(r.kind.getPath().equals("lumen"))for(var port:ports)if(port instanceof ResourceDemand demand)demand.request(key,r.amount);
-   boolean insert=r.io==RecipeModifier.IOType.OUTPUT;long available=0;
-   for(var p:resources)available=RequirementHandlerSupport.saturatingAdd(available,p.available(key,insert,c.reservations()));
+   boolean insert=r.io==RecipeModifier.IOType.OUTPUT;
+   long available=0;
+   var resources = new ArrayList<CoreResourceAccess>(caps.size());
+   for (var cap : caps) {
+    if (!(cap instanceof CoreResourceAccess resource)) continue;
+    if (kind.equals("lumen") && cap instanceof CorePortCapability core && core.port instanceof ResourceDemand demand)
+     demand.request(key,r.amount);
+    resources.add(resource);
+    available=RequirementHandlerSupport.saturatingAdd(available, resource.available(key,insert,c.reservations()));
+   }
    long parallel=Math.min(c.requestedParallelism(),available/r.amount);if(parallel<=0)return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
    return RequirementHandlerSupport.deferredPlan(c,parallel,(n,res)->allocate(r,resources,c,key,insert,n,res,true),RequirementHandlerSupport.reservationFactory((n,res)->allocate(r,resources,c,key,insert,n,res,false)));
+  }
+  private static boolean readCondition(CoreRequirement request, List<MachineCapability> caps) {
+   for (var cap : caps) if (cap instanceof CorePortCapability core) {
+    core.port.refreshSensors();
+    if (condition(request, core.port)) return true;
+   }
+   return false;
   }
   private static RequirementPlan.OperationPlan allocate(CoreRequirement r,List<CoreResourceAccess> ports,PlanningContext c,ResourceLocation key,boolean insert,long parallel,PlanningReservations res,boolean operations){
    long remaining=Math.multiplyExact(r.amount,parallel);var result=new ArrayList<CapabilityOperation>();
@@ -64,4 +91,25 @@ public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,Res
    return new RequirementPlan.OperationPlan(result,remaining==0?null:blocked(r,c));
   }
  }
+
+    public boolean isPatternMaterial() {
+        return kind.equals(dev.mmcrextra.MMCRExtra.id("essentia"))
+            || kind.equals(dev.mmcrextra.MMCRExtra.id("lumen"));
+    }
+    @Override public cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy execution() {
+        // Sensors still validate during work. Neither conditions nor casts are input payments.
+        if (sensor()) return RequirementExecutionPolicy.PREFLIGHT_INPUT;
+        return io.isInput() && (isPatternMaterial() || nativeInput(kind))
+                ? cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy.START_MATERIAL
+                : cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy.LEGACY;
+    }
+    @Override public long batchAmount(int duration) {
+        return isPatternMaterial() || nativeInput(kind) ? amount : io.isInput() ? 0L : -1L;
+    }
+    @Override public Object batchIdentity(com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops) {
+        return key;
+    }
+    @Override public float consumptionProbability() {
+        return execution().recordsStartPayment() ? 1F : Float.NaN;
+    }
 }

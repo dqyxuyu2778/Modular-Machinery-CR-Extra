@@ -17,8 +17,7 @@ MMCREvents.server(event => {
    {x:3,y:0,z:0,block:'mmcr:item_input_bus_reinforced'}]},
   {id:'speed_extension',requires:['storage_extension'],blocks:[
    {x:2,y:1,z:0,block:'minecraft:iron_block'},
-   {x:3,y:1,z:0,block:'minecraft:redstone_block'}],
-   modifiers:[{target:'duration',value:0.5,operation:'multiply'}]}
+   {x:3,y:1,z:0,block:'minecraft:redstone_block'}]}
  ]));
 });
 ServerEvents.recipes(event => {

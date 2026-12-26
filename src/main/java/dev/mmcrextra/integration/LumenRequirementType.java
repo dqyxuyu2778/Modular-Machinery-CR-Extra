@@ -8,7 +8,9 @@ import java.util.Set;
 final class LumenRequirementType implements RequirementType<CoreRequirement> {
  private final CoreRequirement.Handler handler=new CoreRequirement.Handler();
  public ResourceLocation id(){return MMCRExtra.id("lumen");}
- public Set<ResourceLocation> capabilityIds(){return Set.of(id(),MMCRExtra.extraId("lumen"));}
+ private static final Set<ResourceLocation> SOURCES = Set.of(
+     CorePortKind.ME_LUMEN_INPUT.familyId(), CorePortKind.LUMEN_INPUT.familyId());
+ public Set<ResourceLocation> capabilityIds(){return SOURCES;}
  public MapCodec<CoreRequirement> codec(){return CoreRequirement.CODEC;}
  public RequirementHandler<CoreRequirement> handler(){return handler;}
  @Override public boolean equals(Object other){return other instanceof RequirementType<?> type&&id().equals(type.id());}

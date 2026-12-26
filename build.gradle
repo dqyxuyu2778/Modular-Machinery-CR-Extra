@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.1.11-dev'
+version = '0.1.24-dev'
 group = 'dev.mmcrextra'
 base { archivesName = 'Modular-Machinery-CR-Extra-1.21.1' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
@@ -31,9 +31,50 @@ tasks.register('deployToPack', Copy) {
 
 // EOTP integration dependencies: original mod JARs are read-only compile inputs.
 def integrationModsDir = providers.gradleProperty('modsDir').orElse(providers.environmentVariable('MMCR_EXTRA_MODS_DIR')).getOrElse('../Echoes of the Past-Origin Zero 0.0.1/mods')
+// Compile against a single MMCR binary. A remapped filename is fine, its metadata is authoritative.
+def mmcrBinary = providers.gradleProperty('mmcrJar').orNull
+def expectedMmcr = '0.2.6+dev-9b20979ad'
+def mmcrFile = mmcrBinary ? file(mmcrBinary) : fileTree(dir: integrationModsDir, include: ['mmcr-neoforge-*.jar']).singleFile
+new java.util.zip.ZipFile(mmcrFile).withCloseable { zip ->
+    def toml = zip.getInputStream(zip.getEntry('META-INF/neoforge.mods.toml')).getText('UTF-8')
+    if (!toml.contains('modId="mmcr"') || !toml.contains('version="' + expectedMmcr + '"'))
+        throw new GradleException("Expected MMCR " + expectedMmcr + " from -PmmcrJar or mods directory")
+}
 dependencies {
-    compileOnly fileTree(dir: integrationModsDir, include: ['*appliedenergistics2-*', 'neoecoae-*', 'appliedas-*', 'thaumicenergistics_ce-*', '*SingularityIteration-*', 'mmcr-*', 'thaumaturge-*', 'nuclearcraftneohaul-*', '*irons_spellbooks-*', '*jei-1.21.1-*', 'ae2jeiintegration-*', '*AstralSorcery-*', '*Jade-1.21.1-*', 'Applied-Effect-*', '*ars_nouveau-*', 'neovitae-*', '*ApothicEnchanting-*', 'Placebo-*', '*elementalcraft-*', 'embers-reignited-*', '*goety-3.*'])
+    // Compile against the fork's receiver API only. No IAF classes are bundled.
+    def dragonApi = providers.gradleProperty('iceAndFireJar')
+    if (dragonApi.isPresent()) compileOnly files(dragonApi.get())
+    else compileOnly fileTree(dir: integrationModsDir, include: ['iceandfire-eotp-*.jar'])
+    compileOnly fileTree(dir: integrationModsDir, include: ['*uranus-*.jar', '*jupiter-*.jar'])
+    compileOnly files(mmcrFile)
+    // The pack's localized filename is mangled by the Windows JVM worker argument file.
+    // Give the same bytes an ASCII path only for the offline test worker.
+    def anvilBinary = fileTree(dir: integrationModsDir, include: ['*anvilcraft-neoforge-1.21.1-*.jar']).singleFile
+    compileOnly files(anvilBinary)
+    def anvilFixture = tasks.register('prepareAnvilGridFixture', Copy) {
+        from anvilBinary
+        rename { 'anvil-grid-api.jar' }
+        into layout.buildDirectory.dir('tmp/anvilgrid')
+    }
+    testRuntimeOnly files(layout.buildDirectory.file('tmp/anvilgrid/anvil-grid-api.jar')).builtBy(anvilFixture)
+    testRuntimeOnly files(zipTree(anvilBinary).matching { include 'META-INF/jarjar/anvillib-neoforge-*.jar' })
+    def createParent = fileTree(dir: integrationModsDir, include: ['*create-1.21.1-*.jar']).singleFile
+    compileOnly files(zipTree(createParent).matching { include 'META-INF/jarjar/ponder-*.jar', 'META-INF/jarjar/flywheel-*.jar', 'META-INF/jarjar/Registrate-*.jar' })
+    compileOnly fileTree(dir: integrationModsDir, include: ['*create_optical-*.jar','*create-1.21.1-*.jar'])
+    // Optional Revived backend. No Botania classes are bundled or required to load the mod.
+    compileOnly fileTree(dir: integrationModsDir, include: ['Botania-Revived-1.21.1-*.jar'])
+    testRuntimeOnly fileTree(dir: integrationModsDir, include: ['Botania-Revived-1.21.1-*.jar'])
+    testImplementation files(mmcrFile)
+    testRuntimeOnly fileTree(dir: integrationModsDir, include: ['thaumaturge-*.jar'])
+    // Optional compile dependency. Do not ship ElementalCraft with the pack.
+    if (providers.gradleProperty('elementalcraftJar').isPresent()) {
+        compileOnly files(file(providers.gradleProperty('elementalcraftJar').get()))
+    }
+    compileOnly fileTree(dir: integrationModsDir, include: ['*appliedenergistics2-*', 'neoecoae-*', 'appliedas-*', 'thaumicenergistics_ce-*', '*SingularityIteration-*', 'thaumaturge-*', 'nuclearcraftneohaul-*', '*irons_spellbooks-*', '*jei-1.21.1-*', 'ae2jeiintegration-*', '*AstralSorcery-*', '*Jade-1.21.1-*', 'Applied-Effect-*', '*ars_nouveau-*', 'neovitae-*', '*ApothicEnchanting-*', 'Placebo-*', '*elementalcraft-*', 'embers-reignited-*', '*goety-3.*'])
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+// Exercise real MMCR MapCodecs against NeoForge's Minecraft test runtime.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 test { useJUnitPlatform() }

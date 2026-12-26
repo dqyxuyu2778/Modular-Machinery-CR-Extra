@@ -8,4 +8,10 @@ public record MeteorOutput(ResourceLocation catalyst,float chance,List<String> t
  public long amount(){return 1;}public OutputType<MeteorOutput> outputType(){return TYPE;}
  public net.minecraft.world.item.ItemStack identity(){var stack=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER);var tag=new net.minecraft.nbt.CompoundTag();tag.putString("MeteorCatalyst",catalyst.toString());stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(tag));return stack;}
  public MeteorOutput scaled(long amount,float chance){if(amount!=1)throw new IllegalArgumentException("Meteor output requires one native meteor per recipe execution");return new MeteorOutput(catalyst,chance,tags);}
+
+    @Override public Object aggregationIdentity() { return catalyst; }
+
+    @Override public cn.howxu.mmcr.api.recipe.MachineOutput withAmount(long n, float probability) {
+        return scaled(n, probability);
+    }
 }

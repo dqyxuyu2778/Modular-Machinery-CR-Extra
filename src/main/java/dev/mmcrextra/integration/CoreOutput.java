@@ -15,4 +15,16 @@ public record CoreOutput(CoreRequirement requirement,float chance) implements Ma
  public CoreRequirement withTags(List<String> tags){var r=requirement;return new CoreRequirement(r.kind(),r.io(),r.key(),r.amount(),r.minimum(),r.maximum(),r.spellLevel(),r.continuous(),tags);}
  public CoreOutput scaled(long n,float c){var r=requirement;return new CoreOutput(new CoreRequirement(r.kind(),r.io(),r.key(),n,r.minimum(),r.maximum(),r.spellLevel(),r.continuous(),r.tags()),c);}
  public net.minecraft.world.item.ItemStack identity(){var stack=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER);var tag=new net.minecraft.nbt.CompoundTag();tag.putString("Kind",requirement.kind().toString());tag.putString("Key",requirement.key().toString());tag.putInt("Level",requirement.spellLevel());tag.putBoolean("Continuous",requirement.continuous());stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(tag));return stack;}
+
+    private record Resource(net.minecraft.resources.ResourceLocation kind,
+                            net.minecraft.resources.ResourceLocation key,
+                            int spellLevel, boolean continuous) {}
+    @Override public Object aggregationIdentity() {
+        return new Resource(requirement.kind(), requirement.key(), requirement.spellLevel(), requirement.continuous());
+    }
+
+    @Override public MachineOutput withAmount(long amount, float probability) { return scaled(amount, probability); }
+    @Override public boolean sameResource(MachineOutput other, java.util.function.BooleanSupplier opaque) {
+        return other instanceof CoreOutput o && aggregationIdentity().equals(o.aggregationIdentity());
+    }
 }

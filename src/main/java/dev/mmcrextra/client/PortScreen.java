@@ -1,32 +1,133 @@
 package dev.mmcrextra.client;
+
+import cn.howxu.mmcr.client.gui.ControllerScreenTextComposer;
+import cn.howxu.mmcr.client.gui.ControllerScreenTextComposer.VisualLine;
+import cn.howxu.mmcr.client.gui.ControllerTextLine;
+import cn.howxu.mmcr.client.gui.IsolationToggleButton;
+import cn.howxu.mmcr.client.gui.StyledButton;
+import cn.howxu.mmcr.internal.menu.InputIsolationMenuState;
+import dev.mmcrextra.batch.BatchHatch;
 import dev.mmcrextra.menu.PortMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-/** MMCR native background and inventory positions, without ghost slots or network/structure status. */
-public final class PortScreen extends AbstractContainerScreen<PortMenu> {
- private int biomePage;
- private net.minecraft.client.gui.components.Button previousPage,nextPage;
- private boolean biome(){return menu.host.portKind.family().equals("biome");}
- private int pages(){return Math.max(1,(Math.max(0,menu.lines.size()-1)+4)/5);}
- @Override protected void init(){super.init();if(menu.host instanceof dev.mmcrextra.batch.BatchHatch){String[] labels={"-200","-20","+20","+200"};for(int i=0;i<4;i++){final int id=200+i;addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal(labels[i]),b->{if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,id);}).bounds(leftPos+10+i*40,topPos+91,38,18).build());}}if(biome()){previousPage=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("<"),b->biomePage=Math.max(0,biomePage-1)).bounds(leftPos+12,topPos+110,18,12).build());nextPage=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal(">"),b->biomePage=Math.min(pages()-1,biomePage+1)).bounds(leftPos+146,topPos+110,18,12).build());}}
- private static final ResourceLocation TEXTURE=ResourceLocation.parse("mmcr:textures/gui/guicontroller_large.png");
- public PortScreen(PortMenu menu,Inventory inv,Component title){super(menu,inv,title);imageHeight=214;inventoryLabelY=-1000;}
- @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
-  g.blit(TEXTURE,leftPos,topPos,0,0,176,214,256,256);
- }
- @Override protected void renderLabels(GuiGraphics g,int mx,int my){g.drawString(font,title,12,12,0x404040,false);if(biome()){
-  biomePage=Math.min(biomePage,pages()-1);previousPage.visible=nextPage.visible=pages()>1;previousPage.active=biomePage>0;nextPage.active=biomePage<pages()-1;
-  if(!menu.lines.isEmpty())g.drawString(font,menu.lines.getFirst(),12,30,0x404040,false);
-  for(int row=0;row<5;row++){int index=1+biomePage*5+row;if(index>=menu.lines.size())break;var wrapped=font.split(menu.lines.get(index),152);if(!wrapped.isEmpty())g.drawString(font,wrapped.getFirst(),12,43+row*13,0x404040,false);}
-  if(pages()>1)g.drawCenteredString(font,Component.literal((biomePage+1)+" / "+pages()),88,112,0x404040);
-  return;
- }if(menu.host.portKind.worldSensor()){
-  int y=30;for(var line:menu.lines)for(var wrapped:font.split(line,152)){if(y>108)return;g.drawString(font,wrapped,12,y,0x404040,false);y+=13;}return;
- }for(int i=0;i<Math.min(6,menu.lines.size());i++){if(menu.host.portKind.family().equals("radiation")){var wrapped=font.split(menu.lines.get(i),152);if(!wrapped.isEmpty())g.drawString(font,wrapped.getFirst(),12,30+i*13,0x404040,false);}else g.drawString(font,font.plainSubstrByWidth(menu.lines.get(i).getString(),152),12,30+i*13,0x404040,false);}}
- @Override public boolean mouseScrolled(double x,double y,double dx,double dy){if(biome()&&x>=leftPos+8&&x<leftPos+168&&y>=topPos+28&&y<topPos+124&&dy!=0){biomePage=Math.clamp(biomePage-(int)Math.signum(dy),0,pages()-1);return true;}return super.mouseScrolled(x,y,dx,dy);}
- @Override public void render(GuiGraphics g,int mx,int my,float partial){super.render(g,mx,my,partial);renderTooltip(g,mx,my);if(biome()&&mx>=leftPos+12&&mx<leftPos+164&&my>=topPos+43&&my<topPos+108){int row=(my-topPos-43)/13,index=1+biomePage*5+row;if(row<5&&index<menu.lines.size())g.renderComponentHoverEffect(font,menu.lines.get(index).getStyle(),mx,my);}}
-}
+import net.minecraft.world.entity.player.Inventory;
 
+import java.util.List;
+
+/** MMCR's text viewport constructor is package-private. Share the public formatter and controls. */
+public final class PortScreen extends AbstractContainerScreen<PortMenu> {
+    private static final ResourceLocation BACKGROUND = ResourceLocation.parse("mmcr:textures/gui/guicontroller_large.png");
+    private static final int INK = ControllerTextLine.DEFAULT_COLOR;
+    private static final float SCALE = 0.85F;
+    private static final int BODY_Y = 24, STEP = 10, WIDTH = 154;
+    private final boolean batch;
+    private int page;
+    private StyledButton previous, next;
+    private IsolationToggleButton isolation;
+    private List<Component> rendered;
+    private List<VisualLine> rows = List.of();
+
+    public PortScreen(PortMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        imageWidth = 176;
+        imageHeight = 213;
+        inventoryLabelY = imageHeight - 94;
+        titleLabelX = 11;
+        titleLabelY = 11;
+        batch = menu.host instanceof BatchHatch;
+    }
+
+    private void send(int id) {
+        if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    @Override protected void init() {
+        super.init();
+        rendered = null;
+        isolation = addRenderableWidget(new IsolationToggleButton(leftPos - 18, topPos + 1,
+                Component.translatable("mmcr.input_isolation.button"), menu.inputIsolation()::enabled, b -> {
+            send(menu.inputIsolation().enabled() ? InputIsolationMenuState.DISABLE : InputIsolationMenuState.ENABLE);
+            b.setFocused(false);
+        }));
+        isolation.updateState(menu.inputIsolation(), false);
+        if (batch) {
+            for (int i = 0; i < 4; ++i) {
+                final int delta = PortMenu.batchDelta(i), id = PortMenu.BATCH_BASE + i;
+                addRenderableWidget(new StyledButton(leftPos + 10 + i * 40, topPos + 99, 36, 18,
+                        Component.literal((delta > 0 ? "+" : "") + delta), b -> send(id)));
+            }
+        }
+        int y = topPos + (batch ? 79 : 107);
+        previous = addRenderableWidget(new StyledButton(leftPos + 11, y, 18, 14,
+                Component.literal("<"), b -> selectPage(page - 1)));
+        next = addRenderableWidget(new StyledButton(leftPos + 147, y, 18, 14,
+                Component.literal(">"), b -> selectPage(page + 1)));
+        refresh();
+    }
+
+    @Override protected void containerTick() {
+        super.containerTick();
+        isolation.updateState(menu.inputIsolation(), false);
+    }
+
+    private int perPage() { return batch ? 5 : 8; }
+    private int pages() { return Math.max(1, (rows.size() + perPage() - 1) / perPage()); }
+    private void selectPage(int requested) {
+        page = Math.clamp(requested, 0, pages() - 1);
+        previous.visible = next.visible = pages() > 1;
+        previous.active = page > 0;
+        next.active = page + 1 < pages();
+    }
+
+    private void refresh() {
+        if (rendered == menu.lines) return;
+        rendered = menu.lines;
+        rows = ControllerScreenTextComposer.wrap(font,
+                rendered.stream().map(c -> new ControllerTextLine(c, INK)).toList(), (int) (WIDTH / SCALE));
+        selectPage(page);
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
+        g.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+    }
+
+    @Override protected void renderLabels(GuiGraphics g, int mx, int my) {
+        g.pose().pushPose();
+        g.pose().scale(SCALE, SCALE, 1F);
+        int x = (int) (titleLabelX / SCALE);
+        g.drawString(font, font.substrByWidth(title, (int) (WIDTH / SCALE)).getString(), x, (int) (titleLabelY / SCALE), INK, false);
+        int first = page * perPage();
+        for (int i = first; i < Math.min(first + perPage(), rows.size()); ++i) {
+            var line = rows.get(i);
+            g.drawString(font, line.text(), x, (int) ((BODY_Y + STEP * (i - first)) / SCALE), line.color(), false);
+        }
+        if (pages() > 1) {
+            String counter = (page + 1) + " / " + pages();
+            g.drawString(font, counter, (int) (88 / SCALE) - font.width(counter) / 2,
+                    (int) ((batch ? 82 : 110) / SCALE), INK, false);
+        }
+        g.pose().popPose();
+    }
+
+    @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
+        if (pages() > 1 && x >= leftPos + 8 && x < leftPos + 168 && y >= topPos + BODY_Y
+                && y < topPos + (batch ? 96 : 124) && dy != 0) {
+            selectPage(page - (int) Math.signum(dy));
+            return true;
+        }
+        return super.mouseScrolled(x, y, dx, dy);
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float partial) {
+        refresh();
+        super.render(g, mx, my, partial);
+        renderTooltip(g, mx, my);
+        if (mx < leftPos + titleLabelX || mx >= leftPos + titleLabelX + WIDTH) return;
+        int y = my - topPos - BODY_Y;
+        if (y < 0 || y >= perPage() * STEP) return;
+        int index = page * perPage() + y / STEP;
+        if (index < rows.size()) g.renderComponentHoverEffect(font, rows.get(index).source().text().getStyle(), mx, my);
+    }
+}

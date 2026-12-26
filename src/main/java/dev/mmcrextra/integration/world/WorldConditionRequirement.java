@@ -44,14 +44,14 @@ public record WorldConditionRequirement(WorldSensorKind kind,List<String> values
  @Override public RequirementType<WorldConditionRequirement> type(){return TYPES.get(kind);}
  @Override public RecipeModifier.IOType io(){return RecipeModifier.IOType.INPUT;}
  public boolean matches(WorldSensorPort port){var r=port.reading();return port.portKind.family().equals(kind.key())&&r!=null&&r.matches(kind,values,minimum,maximum);}
- public static final class Handler implements RequirementHandler<WorldConditionRequirement> {
+ public static final class Handler implements dev.mmcrextra.integration.SensorPlan.Handler<WorldConditionRequirement> {
   @Override public RequirementPlan plan(WorldConditionRequirement r,List<MachineCapability> caps,PlanningContext context){
    // Use the same validation in native start planning and running recipe checks.
    var ports=caps.stream().filter(CorePortCapability.class::isInstance).map(CorePortCapability.class::cast).map(c->c.port).filter(WorldSensorPort.class::isInstance).map(WorldSensorPort.class::cast).distinct().toList();
    var failure=RequirementHandlerSupport.blocked(r,context,BuiltinFailureReasons.MISSING_INPUT,Map.of("condition",r.kind.key()));
    if(ports.stream().noneMatch(r::matches))return new RequirementPlan(context.requirementIndex(),0,List.of(),failure);
    var check=new InputValidationOperation(()->ports.stream().anyMatch(r::matches)?CapabilityResult.successful():CapabilityResult.failure(failure));
-   return new RequirementPlan(context.requirementIndex(),context.requestedParallelism(),List.of(check),null);
+   return dev.mmcrextra.integration.SensorPlan.deferred(context, check);
   }
  }
 }
