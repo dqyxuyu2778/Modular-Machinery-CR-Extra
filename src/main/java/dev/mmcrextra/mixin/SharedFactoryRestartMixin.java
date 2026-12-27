@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(targets = "cn.howxu.mmcr.internal.runtime.ControllerRecipeRuntime$Process", remap = false)
 abstract class SharedFactoryRestartMixin {
-    @WrapOperation(method = "ended", at = @At(value = "INVOKE",
+    @WrapOperation(method = "ended(Z)V", require = 1, allow = 1, at = @At(value = "INVOKE",
             target = "Lcn/howxu/mmcr/internal/tile/MachineControllerBlockEntity;recipeExecutionEligible(Lnet/minecraft/server/level/ServerLevel;)Z"))
     private boolean mmcrExtra$allowDirectRestart(MachineControllerBlockEntity controller, ServerLevel level,
                                                  Operation<Boolean> eligible) {

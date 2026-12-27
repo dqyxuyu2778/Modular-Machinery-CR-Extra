@@ -1,4 +1,8 @@
 package dev.mmcrextra.integration.apotheosis;
+import cn.howxu.mmcr.api.capability.plan.PlanningContext;
+import cn.howxu.mmcr.api.capability.plan.PlanningReservations;
+import cn.howxu.mmcr.internal.runtime.StructureSnapshot;
+import org.jetbrains.annotations.Nullable;
 import cn.howxu.mmcr.internal.tile.MachineControllerBlockEntity;
 import dev.mmcrextra.integration.CorePortEntity;
 import dev.shadowsoffire.apothic_enchanting.table.EnchantingStatRegistry;
@@ -12,28 +16,107 @@ public final class ApotheosisStats {
   public double value(ApotheosisStat stat){return switch(stat){case ETERNA->eterna/10.0;case ARCANA->arcana/10.0;case QUANTA->quanta/10.0;};}
   public String details(){return ApotheosisStat.format(eterna/10.0)+";"+ApotheosisStat.format(arcana/10.0)+";"+ApotheosisStat.format(quanta/10.0);}
  }
- private record Cached(long tick,long version,Reading reading){}
+ record Cached(long tick,long version,Reading reading) {
+  boolean matches(long now, StructureSnapshot structure) {
+   return !structure.dirty() && tick == now && version == structure.version();
+  }
+ }
+ private static final BigDecimal LIMIT = BigDecimal.valueOf(100);
  private static final Reading EMPTY=new Reading(false,0,0,0);
  private static final Map<MachineControllerBlockEntity,Cached> CACHE=new WeakHashMap<>();
  private ApotheosisStats(){}
- public static Reading read(CorePortEntity port){
-  if(!(port.getLevel() instanceof ServerLevel level)||port.linkedControllerPositions().size()!=1)return EMPTY;
-  var position=port.linkedControllerPositions().iterator().next();
-  if(!level.hasChunkAt(position)||!(level.getBlockEntity(position) instanceof MachineControllerBlockEntity controller))return EMPTY;
-  var structure=controller.currentStructureSnapshot();
-  if(!structure.formed()||!structure.structureAreaLoaded()||structure.pattern()==null||!structure.pattern().pattern().containsKey(port.getBlockPos().subtract(position)))return EMPTY;
-  var cached=CACHE.get(controller);long tick=level.getGameTime();
-  if(cached!=null&&cached.tick==tick&&cached.version==structure.version())return cached.reading;
-  BigDecimal eterna=BigDecimal.ZERO,arcana=BigDecimal.ZERO,quanta=BigDecimal.ZERO;
-  for(var offset:structure.pattern().pattern().keySet()){
-   BlockPos pos=position.offset(offset);if(!level.hasChunkAt(pos))return EMPTY;
-   var state=level.getBlockState(pos);
-   float e=EnchantingStatRegistry.getEterna(state,level,pos),a=EnchantingStatRegistry.getArcana(state,level,pos),q=EnchantingStatRegistry.getQuanta(state,level,pos);
-   if(!Float.isFinite(e)||!Float.isFinite(a)||!Float.isFinite(q))return EMPTY;
-   // Keep signed values and native decimal precision until the final sum. Do not apply shelf maxEterna.
-   eterna=eterna.add(new BigDecimal(Float.toString(e)));arcana=arcana.add(new BigDecimal(Float.toString(a)));quanta=quanta.add(new BigDecimal(Float.toString(q)));
+
+ // A shelf can change while the controller is still clean, including between the two
+ // start checks, e.g. in an energy prefetch callback. Group only consecutive checks
+ // from the same native pass. Identity of the cached reading separates controllers.
+ static final class Check {
+  static final PlanningReservations.StateKey<Check> KEY = new PlanningReservations.StateKey<>() {
+   public Check create() { return new Check(); }
+   public Check copy(Check previous) { return create(); }
+  };
+  private Cached seen;
+  private int lastIndex = -1;
+  boolean reuse(Cached current, int index) {
+   boolean samePass = current != null && seen == current && index > lastIndex;
+   lastIndex = index;
+   seen = samePass ? current : null;
+   return samePass;
   }
-  var result=new Reading(true,tenths(eterna),tenths(arcana),tenths(quanta));CACHE.put(controller,new Cached(tick,structure.version(),result));return result;
+  void remember(Cached current) { seen = current; }
  }
- public static int tenths(BigDecimal total){return total.max(BigDecimal.ZERO).min(BigDecimal.valueOf(100)).setScale(1,RoundingMode.HALF_UP).movePointRight(1).intValueExact();}
+
+ public static Reading read(CorePortEntity port) {
+  return read(port, false, null);
+ }
+
+ static Reading recheck(CorePortEntity port, @Nullable PlanningContext pass) {
+  return read(port, true, pass);
+ }
+
+ private static Reading read(CorePortEntity port, boolean live, @Nullable PlanningContext pass) {
+  if (port.isRemoved() || !(port.getLevel() instanceof ServerLevel level)) return EMPTY;
+  var linked = port.linkedControllerPositions();
+  if (linked.size() != 1) return EMPTY;
+  var position = linked.iterator().next();
+  var source = level.getChunkSource();
+  var chunk = source.getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+  if (chunk == null || !level.hasChunkAt(position)
+          || !(chunk.getBlockEntities().get(position) instanceof MachineControllerBlockEntity controller)
+          || controller.isRemoved() || controller.getLevel() != level) return EMPTY;
+  var structure = controller.currentStructureSnapshot();
+  // A chunk transition dirties the snapshot before MMCR advances its binding version.
+  // Evict even on failed scans: a later clean read in the same tick must start fresh.
+  var cached = structure.dirty() ? CACHE.remove(controller) : CACHE.get(controller);
+  if (!structure.formed() || !structure.structureAreaLoaded() || structure.pattern() == null
+          || !structure.pattern().pattern().containsKey(port.getBlockPos().subtract(position))) return EMPTY;
+
+  // All sensors sharing this live controller share a single decimal scan for this tick and binding.
+  long tick = level.getGameTime();
+  var check = pass == null ? null : pass.reservations().state(Check.KEY);
+  boolean reusable = !live || check != null && check.reuse(cached, pass.requirementIndex());
+  if (reusable && cached != null && cached.matches(tick, structure)) return cached.reading;
+  if (cached != null && live) CACHE.remove(controller);
+  var totals = new Totals();
+  for (var offset : structure.pattern().pattern().keySet()) {
+   BlockPos pos = position.offset(offset);
+   int x = pos.getX() >> 4, z = pos.getZ() >> 4;
+   if (chunk.getPos().x != x || chunk.getPos().z != z) {
+    chunk = source.getChunkNow(x, z);
+    if (chunk == null || !level.hasChunkAt(pos)) return EMPTY;
+   }
+   var state = level.isOutsideBuildHeight(pos)
+           ? net.minecraft.world.level.block.Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(pos);
+   if (!totals.add(EnchantingStatRegistry.getEterna(state, level, pos),
+           EnchantingStatRegistry.getArcana(state, level, pos),
+           EnchantingStatRegistry.getQuanta(state, level, pos))) return EMPTY;
+  }
+  var result = totals.reading();
+  if (!structure.dirty()) {
+   var fresh = new Cached(tick, structure.version(), result);
+   CACHE.put(controller, fresh);
+   if (check != null) check.remember(fresh);
+  }
+  return result;
+ }
+
+ static final class Totals {
+  private BigDecimal eterna = BigDecimal.ZERO, arcana = BigDecimal.ZERO, quanta = BigDecimal.ZERO;
+
+  boolean add(float e, float a, float q) {
+   if (!Float.isFinite(e) || !Float.isFinite(a) || !Float.isFinite(q)) return false;
+   // Plain casing and air contribute zero. Preserve signed decimal values until the final clamp.
+   if (e != 0f) eterna = eterna.add(new BigDecimal(Float.toString(e)));
+   if (a != 0f) arcana = arcana.add(new BigDecimal(Float.toString(a)));
+   if (q != 0f) quanta = quanta.add(new BigDecimal(Float.toString(q)));
+   return true;
+  }
+
+  Reading reading() {
+   return new Reading(true, tenths(eterna), tenths(arcana), tenths(quanta));
+  }
+ }
+
+ public static int tenths(BigDecimal total) {
+  return total.max(BigDecimal.ZERO).min(LIMIT).setScale(1, RoundingMode.HALF_UP).movePointRight(1).intValueExact();
+ }
 }

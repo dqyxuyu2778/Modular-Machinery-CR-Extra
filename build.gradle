@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.1.24-dev'
+version = '0.1.25-dev'
 group = 'dev.mmcrextra'
 base { archivesName = 'Modular-Machinery-CR-Extra-1.21.1' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
@@ -65,6 +65,13 @@ dependencies {
     compileOnly fileTree(dir: integrationModsDir, include: ['Botania-Revived-1.21.1-*.jar'])
     testRuntimeOnly fileTree(dir: integrationModsDir, include: ['Botania-Revived-1.21.1-*.jar'])
     testImplementation files(mmcrFile)
+    // Exercise native hosted-pattern recovery without adding an AE2 runtime dependency.
+    def testAe2 = tasks.register('prepareAe2Fixture', Copy) {
+        from fileTree(dir: integrationModsDir, include: ['*appliedenergistics2-*.jar']).singleFile
+        rename { 'ae2.jar' }
+        into layout.buildDirectory.dir('tmp/test-ae2')
+    }
+    testRuntimeOnly files(layout.buildDirectory.file('tmp/test-ae2/ae2.jar')).builtBy(testAe2)
     testRuntimeOnly fileTree(dir: integrationModsDir, include: ['thaumaturge-*.jar'])
     // Optional compile dependency. Do not ship ElementalCraft with the pack.
     if (providers.gradleProperty('elementalcraftJar').isPresent()) {
@@ -73,6 +80,13 @@ dependencies {
     compileOnly fileTree(dir: integrationModsDir, include: ['*appliedenergistics2-*', 'neoecoae-*', 'appliedas-*', 'thaumicenergistics_ce-*', '*SingularityIteration-*', 'thaumaturge-*', 'nuclearcraftneohaul-*', '*irons_spellbooks-*', '*jei-1.21.1-*', 'ae2jeiintegration-*', '*AstralSorcery-*', '*Jade-1.21.1-*', 'Applied-Effect-*', '*ars_nouveau-*', 'neovitae-*', '*ApothicEnchanting-*', 'Placebo-*', '*elementalcraft-*', 'embers-reignited-*', '*goety-3.*'])
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+// Keep the published style path for old resource packs. The screen now also resolves
+// under the Extra namespace. Both paths come from the very same style document.
+tasks.named('processResources', ProcessResources) {
+    from('src/main/resources/assets/ae2/screens/eotp_core/me_port.json') {
+        into 'assets/ae2/screens/mmcr_extra'
+    }
 }
 // Exercise real MMCR MapCodecs against NeoForge's Minecraft test runtime.
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath

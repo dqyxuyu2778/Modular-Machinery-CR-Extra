@@ -3,7 +3,6 @@ package dev.mmcrextra.pattern;
 import appeng.menu.SlotSemantics;
 import appeng.menu.slot.AppEngSlot;
 import cn.howxu.mmcr.compat.appliedenergistics2.loaded.menu.PatternInterfaceMenu;
-import cn.howxu.mmcr.compat.appliedenergistics2.loaded.storage.HostedPatternInventory;
 import cn.howxu.mmcr.compat.appliedenergistics2.loaded.tile.PatternInterfaceBlockEntity;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
@@ -66,11 +65,9 @@ public final class ExtraPatternMenu {
         local = queue.refunding() || queue.unreadable() ? 0 : queue.size();
         unreadable = queue.unreadable() ? 1 : 0;
         returning = queue.refunding() ? queue.size() : 0;
-        hosted = 0;
-        for (var group : host.hostedPatterns().groups()) {
-            if (group.gate() == HostedPatternInventory.Gate.REFUND) returning++;
-            else hosted++;
-        }
+        var inventory = host.hostedPatterns();
+        hosted = queue.hostedCount(inventory);
+        returning += queue.retiredCount(inventory);
         running = 0;
         for (var controller : host.hostedControllers())
             if (controller.isRuntimeActive() && controller.isPortUsedByActiveRecipe(host.getBlockPos())) running++;

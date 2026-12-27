@@ -1,6 +1,5 @@
 package dev.mmcrextra.mixin;
 
-import cn.howxu.mmcr.api.machine.Machine;
 import cn.howxu.mmcr.api.machine.modifier.MachineModifier;
 import cn.howxu.mmcr.internal.runtime.ComponentRuntime;
 import dev.mmcrextra.batch.*;
@@ -26,12 +25,5 @@ public abstract class BatchParallelismMixin implements BatchIndex.Owner {
         var base = cir.getReturnValue();
         var modifiers = extra$batches.modifiers(base);
         if (base != modifiers) cir.setReturnValue(modifiers);
-    }
-
-    @Inject(method = "maxParallelism", at = @At("RETURN"), cancellable = true)
-    private void extra$budget(Machine machine, CallbackInfoReturnable<Long> cir) {
-        if (machine != null && extra$batches != BatchIndex.EMPTY && !BatchSupport.readingBase()
-                && extra$batches.maximum() > 0)
-            cir.setReturnValue(BatchMath.multiply(cir.getReturnValue(), BatchMath.MAX_FACTOR));
     }
 }

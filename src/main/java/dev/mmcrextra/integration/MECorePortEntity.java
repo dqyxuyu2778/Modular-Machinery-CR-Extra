@@ -25,7 +25,7 @@ public class MECorePortEntity extends CorePortEntity implements appeng.me.helper
  private final InterfaceLogic logic;
  private appeng.api.networking.IManagedGridNode node;
  private CompoundTag nodeData=new CompoundTag();
- private boolean destroyed, wasOnline;
+ private boolean destroyed, wasOnline, releasing;
  private final GenericStackInv legacyConfig=new GenericStackInv(null,MARK_SLOTS);
 
  public MECorePortEntity(BlockPos pos,BlockState state,CorePortKind kind){
@@ -39,9 +39,10 @@ public class MECorePortEntity extends CorePortEntity implements appeng.me.helper
   logic=new InterfaceLogic(getMainNode(),this,appeng.core.definitions.AEBlocks.INTERFACE.asItem());
   ((dev.mmcrextra.mixin.CoreInventoryFilterAccessor)logic.getConfig()).eotp$filter((slot,key)->supportsMark()&&acceptsKey(key));
   // Preserve the native storage filter and additionally constrain the resource family.
-  var storage=(dev.mmcrextra.mixin.CoreInventoryFilterAccessor)logic.getStorage();
-  var nativeFilter=storage.eotp$getFilter();
-  storage.eotp$filter((slot,key)->acceptsKey(key)&&(nativeFilter==null||nativeFilter.isAllowed(slot,key)));
+  var storage=logic.getStorage();
+  var nativeFilter=storage.getFilter();
+  ((dev.mmcrextra.mixin.CoreInventoryFilterAccessor)storage).eotp$filter(
+          (slot,key)->acceptsKey(key)&&(nativeFilter==null||nativeFilter.isAllowed(slot,key)));
   for(var type:AEKeyTypes.getAll()){logic.getConfig().setCapacity(type,slotCapacity());logic.getStorage().setCapacity(type,slotCapacity());}
  }
  public long slotCapacity(){return portKind.family().equals("essentia")?256:1_048_576;}
@@ -106,6 +107,19 @@ public class MECorePortEntity extends CorePortEntity implements appeng.me.helper
  public appeng.api.util.AECableType getCableConnectionType(Direction d){return appeng.api.util.AECableType.SMART;}
  @Override public void setOwner(Player p){node.setOwningPlayer(p);}
  @Override public void onLoad(){super.onLoad();destroyed=false;appeng.api.networking.GridHelper.onFirstTick(this,b->{if(!b.isRemoved()&&!b.node.isReady())b.node.create(b.level,b.worldPosition);});}
+ // IOPortBlock can call dropContents() and then onBlockRemoved() for one explosion.
+ // Release only on actual server-side replacement, never on node destruction or chunk unload.
+ @Override public void onBlockRemoved(){
+  if(level==null||level.isClientSide()||releasing)return;
+  releasing=true;
+  try{
+   super.onBlockRemoved();
+   var drops=new ArrayList<ItemStack>();
+   logic.addDrops(drops);
+   logic.clearContent();
+   for(var stack:drops)net.minecraft.world.level.block.Block.popResource(level,worldPosition,stack);
+  }finally{releasing=false;}
+ }
  private void destroyNode(){if(!destroyed){node.saveToNBT(nodeData);node.destroy();destroyed=true;}}
  @Override public void setRemoved(){destroyNode();super.setRemoved();}
  @Override public void onChunkUnloaded(){destroyNode();super.onChunkUnloaded();}

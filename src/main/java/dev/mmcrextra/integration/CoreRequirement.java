@@ -5,12 +5,11 @@ import cn.howxu.mmcr.api.capability.plan.*;
 import cn.howxu.mmcr.api.capability.status.*;
 import cn.howxu.mmcr.api.recipe.modifier.RecipeModifier;
 import cn.howxu.mmcr.api.recipe.requirement.*;
-import cn.howxu.mmcr.internal.recipe.InputValidationOperation;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 import java.util.*;
-public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,ResourceLocation key,long amount,double minimum,double maximum,int spellLevel,boolean continuous,List<String> tags) implements MachineRequirement {
+public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,ResourceLocation key,long amount,double minimum,double maximum,int spellLevel,boolean continuous,List<String> tags) implements MachineRequirement, SensorPlan.Admission {
  public static final Map<ResourceLocation,RequirementType<CoreRequirement>> TYPES=new LinkedHashMap<>();
  public static final MapCodec<CoreRequirement> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
   ResourceLocation.CODEC.fieldOf("type").forGetter(CoreRequirement::kind),
@@ -32,24 +31,40 @@ public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,Res
   TYPES.put(id,type);RequirementHandlerRegistry.register(type);}}
  @Override public RequirementType<CoreRequirement> type(){return TYPES.get(kind);}
  public ResourceLocation resource(){return key;}
- private static boolean condition(CoreRequirement r,CorePortEntity p){return r.kind.getPath().equals("biome")?p.hasBiome(r.key):p.radiation()>=r.minimum&&p.radiation()<=r.maximum;}
- private static ExecutionStatus blocked(CoreRequirement r,PlanningContext c){return RequirementHandlerSupport.blocked(r,c,r.io==RecipeModifier.IOType.INPUT?BuiltinFailureReasons.MISSING_INPUT:BuiltinFailureReasons.MISSING_OUTPUT,Map.of("key",r.key.toString()));}
+ static ExecutionStatus blocked(CoreRequirement r,PlanningContext c){return RequirementHandlerSupport.blocked(r,c,r.io==RecipeModifier.IOType.INPUT?BuiltinFailureReasons.MISSING_INPUT:BuiltinFailureReasons.MISSING_OUTPUT,Map.of("key",r.key.toString()));}
  private boolean sensor() {
   return kind.getPath().equals("biome") || kind.getPath().equals("radiation");
  }
+ @Override public boolean checksPatternAdmission() { return sensor(); }
+
+ private static final SensorPlan.Observation<CoreRequirement, CorePortEntity> CONDITIONS = new SensorPlan.Observation<>() {
+  @Override protected CorePortEntity sensor(MachineCapability capability) {
+   return SensorPlan.port(capability, CorePortEntity.class);
+  }
+
+  @Override protected boolean matches(CoreRequirement condition, CorePortEntity port) {
+   port.refreshSensors();
+   if (condition.kind.getPath().equals("biome")) return port.hasBiome(condition.key);
+   double radiation = port.radiation();
+   return radiation >= condition.minimum && radiation <= condition.maximum;
+  }
+
+  @Override protected Map<String, String> failureDetails(CoreRequirement condition) {
+   return Map.of("key", condition.key.toString());
+  }
+ };
+
  public static final class Handler implements RequirementHandler<CoreRequirement> {
   @Override public CapabilityResult checkStart(CoreRequirement r, List<MachineCapability> ports, PlanningContext c) {
-   return r.sensor() ? SensorPlan.preflight(this, r, ports, c) : CapabilityResult.successful();
+   return r.sensor() ? CONDITIONS.checkStart(r, ports, c) : CapabilityResult.successful();
   }
   @Override public RequirementPlan plan(CoreRequirement r,List<MachineCapability> caps,PlanningContext c){
    String kind = r.kind.getPath();
-   if (r.sensor()) {
-    if (!readCondition(r,caps)) return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
-    var op = new InputValidationOperation(() -> readCondition(r,caps)
-            ? CapabilityResult.successful() : CapabilityResult.failure(blocked(r,c)));
-    return dev.mmcrextra.integration.SensorPlan.deferred(c, op);
-   }
+   if (r.sensor()) return CONDITIONS.plan(r, caps, c);
    if (kind.equals("spell")) {
+    if (r.continuous) return ContinuousSpellPlan.plan(r, caps, c,
+            cap -> cap instanceof CorePortCapability source && !source.port.isRemoved()
+                    ? source.port.casting : SpellControl.NONE);
     for (var capability : caps) {
      if (!(capability instanceof CorePortCapability cap)) continue;
      var cast = cap.port.casting;
@@ -73,13 +88,6 @@ public record CoreRequirement(ResourceLocation kind,RecipeModifier.IOType io,Res
    }
    long parallel=Math.min(c.requestedParallelism(),available/r.amount);if(parallel<=0)return new RequirementPlan(c.requirementIndex(),0,List.of(),blocked(r,c));
    return RequirementHandlerSupport.deferredPlan(c,parallel,(n,res)->allocate(r,resources,c,key,insert,n,res,true),RequirementHandlerSupport.reservationFactory((n,res)->allocate(r,resources,c,key,insert,n,res,false)));
-  }
-  private static boolean readCondition(CoreRequirement request, List<MachineCapability> caps) {
-   for (var cap : caps) if (cap instanceof CorePortCapability core) {
-    core.port.refreshSensors();
-    if (condition(request, core.port)) return true;
-   }
-   return false;
   }
   private static RequirementPlan.OperationPlan allocate(CoreRequirement r,List<CoreResourceAccess> ports,PlanningContext c,ResourceLocation key,boolean insert,long parallel,PlanningReservations res,boolean operations){
    long remaining=Math.multiplyExact(r.amount,parallel);var result=new ArrayList<CapabilityOperation>();

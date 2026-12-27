@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 /** Biome, cached world conditions and physical breath contact, four groups per metadata row. */
 public final class SensorConditionsJei {
- public static List<String> groups(MachineRecipeDisplay recipe){
+ private static int mask(MachineRecipeDisplay recipe){
   int active = 0;
   for (var condition : recipe.recipe().requirements()) {
    if (condition instanceof CoreRequirement core && core.kind().getPath().equals("biome")) active |= 1;
@@ -22,6 +22,10 @@ public final class SensorConditionsJei {
    else if (condition instanceof DragonBreathRequirement) active |= (1 << 16);
    else if (condition instanceof WorldConditionRequirement world) active |= 2 << world.kind().ordinal();
   }
+  return active;
+ }
+ public static List<String> groups(MachineRecipeDisplay recipe){
+  int active = mask(recipe);
   if (active == 0) return List.of();
   var groups = new ArrayList<String>(Integer.bitCount(active));
   if ((active & 1) != 0) groups.add("biome");
@@ -31,8 +35,8 @@ public final class SensorConditionsJei {
   if ((active & (1 << 18)) != 0) groups.add("anvil_grid");
   return groups;
  }
- public static boolean applies(MachineRecipeDisplay r){return !groups(r).isEmpty();}
- public static int height(MachineRecipeDisplay r){return SensorRowLayout.height(groups(r).size());}
+ public static boolean applies(MachineRecipeDisplay r){return mask(r) != 0;}
+ public static int height(MachineRecipeDisplay r){return SensorRowLayout.height(Integer.bitCount(mask(r)));}
  public static int top(MachineRecipeDisplay r,MachineRecipeLayout l){return l.informationTextY(r)-ExtraRecipeMetadata.height(r);}
  private static SensorRowLayout.Cell cell(int i, int count, int y, MachineRecipeLayout layout) {
   return SensorRowLayout.cell(i, count, layout.durationTextX(), y, layout.width()-4-layout.durationTextX());
@@ -40,8 +44,9 @@ public final class SensorConditionsJei {
  private static Item icon(String family){return switch(family){case "anvil_grid"->dev.mmcrextra.MissionContent.PORT_ITEMS.get(CorePortKind.ANVIL_GRID_INPUT).get();case "optical_beam"->dev.mmcrextra.MissionContent.PORT_ITEMS.get(CorePortKind.OPTICAL_BEAM_INPUT).get();case "dragon_breath"->dev.mmcrextra.MissionContent.PORT_ITEMS.get(CorePortKind.DRAGON_BREATH_INPUT).get();case "biome"->Items.GRASS_BLOCK;case "weather"->Items.WATER_BUCKET;case "dimension"->Items.ENDER_PEARL;case "moon_phase"->Items.END_STONE;default->Items.CLOCK;};}
 
  public static void draw(MachineRecipeDisplay r, MachineRecipeLayout l, GuiGraphics graphics) {
-  var font = Minecraft.getInstance().font;
   var groups = groups(r);
+  if (groups.isEmpty()) return;
+  var font = Minecraft.getInstance().font;
   int top = top(r, l);
   for (int i=0; i<groups.size(); i++) {
    String family = groups.get(i);
@@ -74,6 +79,7 @@ public final class SensorConditionsJei {
  }
  public static void appendTooltip(ITooltipBuilder tooltip,MachineRecipeDisplay r,MachineRecipeLayout l,double x,double y) {
   var groups=groups(r);
+  if (groups.isEmpty()) return;
   int top=top(r,l);
   for(int i=0;i<groups.size();i++) {
    if (cell(i,groups.size(),top,l).contains(x,y)) {

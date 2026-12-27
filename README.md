@@ -1,10 +1,16 @@
 # Modular Machinery CR Extra
 
-当前版本 **0.1.24-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
+当前版本 **0.1.25-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
 
 ## 安装
 
-安装 MMCR 0.2.6+dev-9b20979ad 和本模组。JEI、Jade 与各联动均可选。本次整包配套版本为 EOTP_core 0.0.259-dev、Applied Effect 0.1.2、AE2 19.2.19。保留 0.1.12 的 mmcr_extra 物品、方块与需求标识。请同时替换依赖旧版 MMCR 的扩展。
+安装 MMCR 0.2.6+dev-9b20979ad 和本模组。JEI、Jade 与各联动均可选。本次整包配套版本为 EOTP_core 0.0.262-dev、Applied Effect 0.1.2、AE2 19.2.19。保留 0.1.12 的 mmcr_extra 物品、方块与需求标识。请同时替换依赖旧版 MMCR 的扩展。
+
+### 0.1.25-dev 扩展接口
+
+[开发入口](docs/mmcr-integration.md) · [具名线程与配方筛选](docs/mmcr-factory.md) · [共享预算](docs/mmcr-shared-factory.md) · [结算与恢复](docs/mmcr-settlement.md) · [JEI 页面](docs/mmcr-jei-pages.md)
+
+优先使用 MMCR 的原生机器定义、事务和展示接口。附属可按机器和配方池注册额外限制，沿用原生线程、订单和支付流程。更新已有世界前备份存档。存在待结算订单时，回退需一并恢复旧存档。
 
 ### 0.2.6 联动
 
@@ -45,7 +51,9 @@ ME 输入沿用 AE InterfaceLogic、MMCR 的九槽界面和 AE 库存量编辑�
 
 ## 开发与验证
 
-原模组 JAR 只作只读依赖。源码、临时文件、缓存、构建和测试均保存在 D 盘。当前开发环境复用相邻 EOTP_core/tools/environment.ps1 与现有 Gradle。`assemble` 构建发行包；`src/probe` 仅用于独立依赖测试，不打入发行 JAR。完整整合包仍是功能验收环境。
+原模组 JAR 只作只读依赖。使用 Java 21 和本仓库的 Gradle Wrapper，按上面的参数指定编译依赖目录。构建时该目录需恰好有一个匹配 `*appliedenergistics2-*.jar` 的 AE2 运行文件，避免放入源码包或其他版本。AE2 在游戏中仍为可选联动。
+
+使用 `./gradlew test build` 运行测试和构建。临时测试模组与世界应放在隔离目录，不能打入发行 JAR。
 
 ## 0.1.1 神化展示更新
 

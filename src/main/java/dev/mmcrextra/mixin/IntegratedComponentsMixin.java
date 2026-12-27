@@ -4,6 +4,7 @@ import cn.howxu.mmcr.api.machine.Machine;
 import cn.howxu.mmcr.internal.runtime.ComponentRuntime;
 import cn.howxu.mmcr.internal.tile.MachineControllerBlockEntity;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.mmcrextra.batch.BatchSupport;
 import dev.mmcrextra.factory.IntegratedControllers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -33,8 +34,11 @@ abstract class IntegratedComponentsMixin implements IntegratedControllers.Bindin
 
     @ModifyReturnValue(method = "maxParallelism", at = @At("RETURN"))
     private long mmcrExtra$builtinParallelism(long physical, Machine machine) {
-        if (mmcrExtra$mode == IntegratedControllers.Mode.SHARED && machine != null && machine.parallelizable())
-            return Math.max(1L, machine.maxParallelism());
-        return physical;
+        if (machine == null) return physical;
+        // One return hook. A batch is a longer reservation, never extra shared capacity.
+        int time = BatchSupport.maxTime((ComponentRuntime) (Object) this);
+        return BatchSupport.window(physical, mmcrExtra$mode == IntegratedControllers.Mode.SHARED,
+                machine.maxParallelism(), machine.parallelizable(),
+                time, time > 0 && BatchSupport.readingBase());
     }
 }

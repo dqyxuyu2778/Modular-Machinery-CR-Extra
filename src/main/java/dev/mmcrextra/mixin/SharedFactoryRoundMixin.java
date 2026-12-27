@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /** The continuation has returned to the server thread. Only read the proven matches of this batch. */
 @Mixin(targets = "cn.howxu.mmcr.internal.runtime.ControllerRecipeRuntime$Round", remap = false)
 abstract class SharedFactoryRoundMixin {
-    @WrapOperation(method = "lambda$next$1", at = @At(value = "INVOKE",
+    // Bind the only submission in Round, including synthetic continuations regardless of javac numbering.
+    @WrapOperation(method = "*", require = 1, allow = 1, at = @At(value = "INVOKE",
             target = "Lcn/howxu/mmcr/internal/tile/MachineControllerBlockEntity;submitRecipeCandidate(Lcn/howxu/mmcr/api/recipe/RecipeSearchResult;Ljava/util/function/Consumer;)V"))
     private void mmcrExtra$divide(MachineControllerBlockEntity controller, RecipeSearchResult candidate,
             Consumer<Boolean> done, Operation<Void> submit, @Local AsyncRequirementPlanner.SearchBatch batch,
@@ -30,8 +31,12 @@ abstract class SharedFactoryRoundMixin {
         var budget = (FactoryBudget) (Object) controller.recipeRuntime();
         long room = budget.mmcrExtra$room();
         if (room == 0) { done.accept(false); return; }
-        if (cached.get() == null) cached.set(new FactoryOffers(controller, batch.matches(), room));
-        long share = cached.get().next(candidate, room);
+        FactoryOffers offers = cached.get();
+        if (offers == null) {
+            offers = new FactoryOffers(controller, batch.matches(), room);
+            cached.set(offers);
+        }
+        long share = offers.next(candidate, room);
         if (share <= 0) { done.accept(false); return; }
         long previous = budget.mmcrExtra$exchangeLimit(share);
         try {

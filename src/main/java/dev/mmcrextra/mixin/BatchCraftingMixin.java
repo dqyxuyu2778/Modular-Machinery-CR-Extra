@@ -22,8 +22,9 @@ public abstract class BatchCraftingMixin {
  private List<?> batchDuration(CraftingRuntime self,List<MachineRequirement> requirements,int duration,long parallelism,List<RecipeEnergyPrefetchFacet> facets,Operation<List<?>> original,
   @Local(argsOnly=true) MachineRecipe recipe,@Local(name="effective") LocalRef<RecipeStartContext.ExecutionSnapshot> effective){
   int updated=BatchSupport.duration(controller,recipe,duration,parallelism);
-  if(updated!=duration){var old=effective.get();effective.set(new RecipeStartContext.ExecutionSnapshot(updated,old.requirements(),old.outputs()));}
-  return original.call(self,requirements,updated,parallelism,facets);
+  var result=original.call(self,requirements,updated,parallelism,facets);
+  if(updated!=duration)effective.set(BatchSupport.pricedExecution(effective.get(),updated,result!=null));
+  return result;
  }
 
  // Ordinary work is now priced and then submitted. Update the snapshot once before it is captured
@@ -35,7 +36,6 @@ public abstract class BatchCraftingMixin {
         @Local(name="execution") LocalRef<RecipeStartContext.ExecutionSnapshot> execution) {
   var prior=execution.get();
   int updated=BatchSupport.duration(controller,recipe,prior.duration(),batches);
-  if (updated!=prior.duration()) execution.set(new RecipeStartContext.ExecutionSnapshot(
-       updated,prior.requirements(),prior.outputs()));
+  if(updated!=prior.duration())execution.set(BatchSupport.pricedExecution(prior,updated,true));
  }
 }

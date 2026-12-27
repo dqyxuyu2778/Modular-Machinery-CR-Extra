@@ -27,7 +27,12 @@ public final class DragonBreathPort extends CorePortEntity implements DragonBrea
         if (level instanceof ServerLevel server && wantsBreath(dragon)
                 && contacts.contact(dragon.dragonType.name(), server.getGameTime())) signalChanged();
     }
-    public boolean receives(String dragon) { return contacts.snapshot().contains(dragon); }
+    public boolean receives(String dragon) {
+        // Never read a world, block entity or mutable contact map on a planner thread.
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null || !server.isSameThread()) return contacts.snapshot().contains(dragon);
+        return level instanceof ServerLevel world && !isRemoved() && contacts.live(dragon, world.getGameTime());
+    }
     @Override public String details() { return String.join(";", new TreeSet<>(contacts.snapshot())); }
     @Override public Map<ResourceLocation, Fact> availability(ResourceLocation family) {
         return Map.of(family, signalFact());

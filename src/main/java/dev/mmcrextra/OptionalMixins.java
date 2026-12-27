@@ -17,10 +17,12 @@ public final class OptionalMixins implements IMixinConfigPlugin {
   case "RevivedBridgeMixin","RevivedClientMixin","RevivedPortalPoolsMixin","PortalRuntimeMixin"->revived();
   case "RevivedPortalLineMixin","RevivedManaIconMixin"->revived()&&has("jei");
   case "RevivedPortalScriptMixin"->revived()&&has("kubejs");
-  case "PatternPagesMixin","PatternPageScreenMixin","PatternRefundTooltipMixin","ExtraPatternModelMixin","ExtraPatternTypeMixin","ExtraPatternMenuMixin","BufferedCraftingMixin","BufferedPatternEntityMixin","CoreInventoryFilterAccessor","CoreInterfaceMenuPolicyMixin"->has("ae2");
-  case "CorePatternEssentiaSupportMixin","CoreNativeUpgradePanelMixin"->has("ae2")&&has("thaumicenergistics_ce");
-  case "AuraFixedTooltipMixin","AuraDetailTooltipMixin"->has("jei")&&has("thaumaturge");
-  case "ExtraMetadataRecipePresentationMixin","ExtraMetadataRecipeLayoutMixin"->has("jei");
+  case "PatternPagesMixin","PatternPageScreenMixin","PatternRefundTooltipMixin","ExtraSlotPositionAccessor","ExtraPatternTypeMixin","ExtraPatternMenuMixin","BufferedCraftingMixin","BufferedPatternEntityMixin","BufferedReturnMixin","CoreInventoryFilterAccessor","CoreInterfaceMenuPolicyMixin"->has("ae2");
+  case "CorePatternEssentiaSupportMixin","CoreNativeUpgradePanelMixin"->has("ae2")&&has("thaumaturge")&&has("thaumicenergistics_ce");
+  case "SpellStartGateMixin"->has("irons_spellbooks");
+  case "AuraFixedTooltipMixin"->has("jei")&&has("thaumaturge");
+  case "ExtraMetadataRecipePresentationMixin","ExtraMetadataRecipeLayoutMixin",
+       "RecipePageMixin","RecipeDisplayProjectionMixin"->has("jei");
   default->true;};}
  public void onLoad(String pkg){} public String getRefMapperConfig(){return null;}
  public void acceptTargets(Set<String> mine,Set<String> others){} public List<String> getMixins(){return null;}

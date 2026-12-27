@@ -22,7 +22,7 @@ import java.util.*;
 import net.minecraft.resources.ResourceLocation;
 
 /** Power is capacity held by the running lane, not a material or an FE debit. */
-public record GridRequirement(int kw, List<String> tags) implements ConditionCapture {
+public record GridRequirement(int kw, List<String> tags) implements ConditionCapture, dev.mmcrextra.integration.SensorPlan.Admission {
     public static final ResourceLocation ID = MMCRExtra.extraId("anvil_grid");
     private static final Codec<Integer> POWER = Codec.of(Codec.INT, Codec.DOUBLE.flatMap(n ->
             n >= 1 && n <= Integer.MAX_VALUE && n == Math.rint(n) ? DataResult.success(n.intValue())

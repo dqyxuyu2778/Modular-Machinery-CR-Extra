@@ -12,7 +12,23 @@ public record PatternResourceCapability(GenericStackInv inventory,String family)
  public CapabilityDirections directions(){return CapabilityDirections.of(IOType.INPUT);}
  public CapabilityView view(){return CapabilityFactories.view(type(),directions());}
  public CapabilityOperation prepare(CapabilityRequest r){throw new UnsupportedOperationException("Typed recipe handler required");}
- public long available(net.minecraft.resources.ResourceLocation id,boolean insert,PlanningReservations r){var key=dev.mmcrextra.integration.me.ResourceKeys.key(family,id);return insert||key==null?0:allocate(key,Long.MAX_VALUE,r.copy());}
+ @Override public long available(net.minecraft.resources.ResourceLocation id, boolean insert, PlanningReservations plan) {
+  if (insert) return 0;
+  var key = dev.mmcrextra.integration.me.ResourceKeys.key(family, id);
+  return key == null ? 0 : available(key, plan);
+ }
+
+ // Read MMCR's current virtual slots. Only allocate() may mark an entrusted input debit.
+ long available(AEKey key, PlanningReservations plan) {
+  long total = 0;
+  for (int slot = 0, size = inventory.size(); slot < size; slot++) {
+   if (!key.equals(plan.nativeKey(inventory, slot, inventory.getKey(slot)))) continue;
+   long amount = plan.nativeAmount(inventory, slot, inventory.getAmount(slot));
+   if (amount >= Long.MAX_VALUE - total) return Long.MAX_VALUE;
+   total += amount;
+  }
+  return total;
+ }
  public boolean reserve(net.minecraft.resources.ResourceLocation id,long n,boolean insert,PlanningReservations r){var key=dev.mmcrextra.integration.me.ResourceKeys.key(family,id);return !insert&&key!=null&&allocate(key,n,r)==n;}
  private long allocate(AEKey key,long n,PlanningReservations r){long remaining=n;for(int slot=0;slot<inventory.size()&&remaining>0;slot++){
   var current=r.nativeKey(inventory,slot,inventory.getKey(slot));long amount=r.nativeAmount(inventory,slot,inventory.getAmount(slot));if(!key.equals(current))continue;long take=Math.min(remaining,amount);

@@ -22,7 +22,7 @@ import java.util.*;
 import net.minecraft.resources.ResourceLocation;
 
 /** Ambient start material. Matching probes and parallelism searches never call the real drain. */
-public record AuraRequirement(Pool pool, int amount, List<String> tags) implements ConditionCapture {
+public record AuraRequirement(Pool pool, int amount, List<String> tags) implements ConditionCapture, dev.mmcrextra.integration.SensorPlan.Admission {
     public enum Pool {
         VIS("vis"), FLUX("flux");
         public final ResourceLocation id;

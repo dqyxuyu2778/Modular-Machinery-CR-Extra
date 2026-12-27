@@ -78,10 +78,21 @@ public final class ExtraRecipeMetadata implements RecipeDetails {
  public static int emberHeight(MachineRecipeDisplay r){return Integrations.has("embers")&&EmberJei.applies(r)?10:0;}
  public static boolean applies(MachineRecipeDisplay r){return SensorConditionsJei.applies(r)||spiritus(r)||apotheosis(r)||lumen(r)||radiation(r)||emberHeight(r)>0||SoulMeteorJei.height(r)>0;}
  public static int biomeHeight(MachineRecipeDisplay r){return SensorConditionsJei.height(r);}
- public static int lumenHeight(MachineRecipeDisplay r){return lumen(r)?LumenJei.height(r):0;}
+ public static int lumenHeight(MachineRecipeDisplay r){return Integrations.has("astralsorcery") ? LumenJei.height(r) : 0;}
  public static int radiationHeight(MachineRecipeDisplay r){return radiation(r)?10:0;}
  public static int height(MachineRecipeDisplay r){return biomeHeight(r)+lumenHeight(r)+(spiritus(r)?SpiritusJei.HEIGHT:0)+(apotheosis(r)?ApotheosisJei.HEIGHT:0)+radiationHeight(r)+emberHeight(r)+SoulMeteorJei.height(r);}
- public static void rows(MachineRecipeDisplay r,List<Integer> rows){for(int h=0;h<biomeHeight(r);h+=10)rows.add(10);if(lumen(r))for(int h=0;h<lumenHeight(r);h+=12)rows.add(12);if(spiritus(r))rows.add(SpiritusJei.HEIGHT);for(int i=0;i<SoulMeteorJei.height(r);i+=10)rows.add(10);if(apotheosis(r))rows.add(ApotheosisJei.HEIGHT);if(radiation(r))rows.add(10);if(emberHeight(r)>0)rows.add(10);}
- public static void draw(MachineRecipeDisplay r,MachineRecipeLayout l,GuiGraphics g){if(SensorConditionsJei.applies(r))SensorConditionsJei.draw(r,l,g);if(lumen(r))LumenJei.draw(r,l,g);if(spiritus(r))SpiritusJei.draw(r,l,g);if(apotheosis(r))ApotheosisJei.draw(r,l,g);if(radiation(r))RadiationJei.draw(r,l,g);if(emberHeight(r)>0)EmberJei.draw(r,l,g);if(SoulMeteorJei.height(r)>0)SoulMeteorJei.draw(r,l,g);}
- public static void appendTooltip(ITooltipBuilder t,MachineRecipeDisplay r,MachineRecipeLayout l,double x,double y){if(SensorConditionsJei.applies(r))SensorConditionsJei.appendTooltip(t,r,l,x,y);if(lumen(r))LumenJei.appendTooltip(t,r,l,x,y);if(spiritus(r))SpiritusJei.appendTooltip(t,r,l,x,y);if(apotheosis(r))ApotheosisJei.appendTooltip(t,r,l,x,y);}
+ public static void rows(MachineRecipeDisplay r, List<Integer> rows) {
+  int sensors = biomeHeight(r);
+  for (int h = 0; h < sensors; h += 10) rows.add(10);
+  int lumen = lumenHeight(r);
+  for (int h = 0; h < lumen; h += 12) rows.add(12);
+  if (spiritus(r)) rows.add(SpiritusJei.HEIGHT);
+  int labels = SoulMeteorJei.height(r);
+  for (int h = 0; h < labels; h += 10) rows.add(10);
+  if (apotheosis(r)) rows.add(ApotheosisJei.HEIGHT);
+  if (radiation(r)) rows.add(10);
+  if (emberHeight(r) > 0) rows.add(10);
+ }
+ public static void draw(MachineRecipeDisplay r,MachineRecipeLayout l,GuiGraphics g){SensorConditionsJei.draw(r,l,g);if(lumen(r))LumenJei.draw(r,l,g);if(spiritus(r))SpiritusJei.draw(r,l,g);if(apotheosis(r))ApotheosisJei.draw(r,l,g);if(radiation(r))RadiationJei.draw(r,l,g);if(emberHeight(r)>0)EmberJei.draw(r,l,g);if(SoulMeteorJei.height(r)>0)SoulMeteorJei.draw(r,l,g);}
+ public static void appendTooltip(ITooltipBuilder t,MachineRecipeDisplay r,MachineRecipeLayout l,double x,double y){SensorConditionsJei.appendTooltip(t,r,l,x,y);if(lumen(r))LumenJei.appendTooltip(t,r,l,x,y);if(spiritus(r))SpiritusJei.appendTooltip(t,r,l,x,y);if(apotheosis(r))ApotheosisJei.appendTooltip(t,r,l,x,y);}
 }

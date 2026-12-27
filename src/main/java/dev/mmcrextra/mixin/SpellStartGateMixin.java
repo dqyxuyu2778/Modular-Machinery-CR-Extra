@@ -15,7 +15,14 @@ import java.util.*;
 @Mixin(value=CraftingRuntime.class,remap=false)
 public abstract class SpellStartGateMixin {
  @Shadow public abstract MachineControllerBlockEntity controller();
- @Unique private static boolean eotp$busy(cn.howxu.mmcr.api.capability.CapabilitySnapshot snapshot){return snapshot.capabilities().stream().filter(CorePortCapability.class::isInstance).map(CorePortCapability.class::cast).anyMatch(c->c.port.portKind==CorePortKind.CONTINUOUS_SPELL_OUTPUT&&c.port.casting.remaining()>0);}
+ @Unique private static boolean eotp$busy(cn.howxu.mmcr.api.capability.CapabilitySnapshot snapshot){
+  var capabilities=snapshot.capabilities();
+  for(int i=0;i<capabilities.size();i++){
+   if(capabilities.get(i) instanceof CorePortCapability c
+     &&c.port.portKind==CorePortKind.CONTINUOUS_SPELL_OUTPUT&&c.port.casting.remaining()>0)return true;
+  }
+  return false;
+ }
  @Inject(method="prepareStartAttempt(Lcn/howxu/mmcr/api/recipe/MachineRecipe;J)Lcn/howxu/mmcr/internal/runtime/CraftingRuntime$StartPreparation;",at=@At("HEAD"),cancellable=true)
  private void eotp$gatePreparation(MachineRecipe recipe,long parallelism,CallbackInfoReturnable<CraftingRuntime.StartPreparation> cir){if(eotp$busy(controller().componentRuntime().capabilitySnapshot()))cir.setReturnValue(new CraftingRuntime.StartPreparation(CraftingRuntime.PreparationResult.DEFERRED,null));}
  @Inject(method="planStartInputs",at=@At("HEAD"),cancellable=true)

@@ -1,11 +1,10 @@
 package dev.mmcrextra.integration.optical;
 
 import cn.howxu.mmcr.api.capability.MachineCapability;
-import cn.howxu.mmcr.api.capability.plan.*;
-import cn.howxu.mmcr.api.capability.status.BuiltinFailureReasons;
+import cn.howxu.mmcr.api.capability.plan.PlanningContext;
+import cn.howxu.mmcr.api.capability.plan.RequirementPlan;
 import cn.howxu.mmcr.api.recipe.modifier.RecipeModifier;
 import cn.howxu.mmcr.api.recipe.requirement.*;
-import cn.howxu.mmcr.internal.recipe.InputValidationOperation;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.mmcrextra.MMCRExtra;
@@ -15,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** A condition on a real optical ray; not an item, fluid or transferable AE input. */
 public record OpticalRequirement(String beamType, float minIntensity, String polarization, int color,
-        String from, List<String> attributes, List<String> tags) implements MachineRequirement {
+        String from, List<String> attributes, List<String> tags) implements MachineRequirement, SensorPlan.Admission {
     public static final ResourceLocation ID = MMCRExtra.extraId("optical_beam");
 
     private static Codec<String> choices(String... names) {
@@ -53,17 +52,22 @@ public record OpticalRequirement(String beamType, float minIntensity, String pol
     boolean matches(BeamReading reading) {
         return reading.matches(beamType,minIntensity,polarization,color,from,attributes);
     }
-    public static final class Handler implements SensorPlan.Handler<OpticalRequirement> {
-        @Override public RequirementPlan plan(OpticalRequirement condition, List<MachineCapability> capabilities, PlanningContext ctx) {
-            var ports = capabilities.stream().filter(CorePortCapability.class::isInstance)
-                    .map(CorePortCapability.class::cast).map(c -> c.port)
-                    .filter(OpticalPort.class::isInstance).map(OpticalPort.class::cast).distinct().toList();
-            var blocked = RequirementHandlerSupport.blocked(condition, ctx, BuiltinFailureReasons.MISSING_INPUT,
-                    Map.of("condition", ID.getPath(), "beam_type", condition.beamType()));
-            if (ports.stream().noneMatch(p -> p.accepts(condition)))
-                return new RequirementPlan(ctx.requirementIndex(),0,List.of(),blocked);
-            return SensorPlan.deferred(ctx,new InputValidationOperation(() -> ports.stream().anyMatch(p -> p.accepts(condition))
-                    ? CapabilityResult.successful() : CapabilityResult.failure(blocked)));
+    public static final class Handler extends SensorPlan.Observation<OpticalRequirement, OpticalPort> {
+        // Preserve the existing typed JVM descriptor for compiled integrations.
+        @Override public RequirementPlan plan(OpticalRequirement condition, List<MachineCapability> capabilities, PlanningContext context) {
+            return super.plan(condition, capabilities, context);
+        }
+
+        @Override protected OpticalPort sensor(MachineCapability capability) {
+            return SensorPlan.port(capability, OpticalPort.class);
+        }
+
+        @Override protected boolean matches(OpticalRequirement condition, OpticalPort port) {
+            return port.accepts(condition);
+        }
+
+        @Override protected Map<String, String> failureDetails(OpticalRequirement condition) {
+            return Map.of("condition", ID.getPath(), "beam_type", condition.beamType());
         }
     }
 }

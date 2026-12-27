@@ -1,5 +1,8 @@
 {
   "type": "minecraft:block",
+  "neoforge:conditions": [
+    { "type": "neoforge:item_exists", "item": "mmcr_extra:mmcr_dragon_breath_input" }
+  ],
   "pools": [
     {
       "rolls": 1,

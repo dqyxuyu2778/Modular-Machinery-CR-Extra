@@ -23,7 +23,9 @@ public abstract class PatternPagesMixin extends PatternProviderMenu implements E
     @Inject(method="<init>",at=@At("TAIL"))
     private void extra$attach(MenuType<?> type,int id,Inventory inventory,PatternProviderLogicHost host,CallbackInfo ci) {
         if (host instanceof PatternInterfaceBlockEntity port && port.kind() instanceof ExtraPatternKind kind)
-            extra$pages = new ExtraPatternMenu((PatternInterfaceMenu)(Object)this,port,kind,this::addDataSlot);
+            extra$pages = new ExtraPatternMenu((PatternInterfaceMenu)(Object)this,port,kind,
+                    // A protected method reference leaves the mixin type in javac's static bridge.
+                    slot -> addDataSlot(slot));
     }
     @Inject(method="clickMenuButton",at=@At("HEAD"),cancellable=true)
     private void extra$page(Player player,int id,CallbackInfoReturnable<Boolean> ci) {
@@ -37,7 +39,7 @@ public abstract class PatternPagesMixin extends PatternProviderMenu implements E
     private void extra$balance(CallbackInfoReturnable<Boolean> ci) {
         if (extra$pages!=null && extra$pages.buffered()) ci.setReturnValue(extra$pages.hasLocalBalance());
     }
-    @WrapOperation(method="clickMenuButton",at=@At(value="INVOKE",
+    @WrapOperation(method="clickMenuButton(Lnet/minecraft/world/entity/player/Player;I)Z",require=1,allow=1,at=@At(value="INVOKE",
         target="Lcn/howxu/mmcr/compat/appliedenergistics2/loaded/tile/PatternInterfaceBlockEntity;requestGroupHostedRefund()V"))
     private void extra$refundLocal(PatternInterfaceBlockEntity owner,Operation<Void> original) {
         // This call site is after all native server-side validity and permission checks.

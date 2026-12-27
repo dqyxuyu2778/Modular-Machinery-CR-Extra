@@ -14,9 +14,19 @@ final class BreathWindow {
         return true;
     }
 
+    // Owner thread only. A controller may validate before the port gets its own tick.
+    boolean live(String species, long now) {
+        Long last = latest.get(species);
+        return last != null && current(last, now);
+    }
+
+    private static boolean current(long last, long now) {
+        return now == last || (now > last && now - last == 1L);
+    }
+
     boolean expire(long now, Set<String> allowed) {
         if (!latest.entrySet().removeIf(e -> !allowed.contains(e.getKey())
-                || now < e.getValue() || now - e.getValue() > 1)) return false;
+                || !current(e.getValue(), now))) return false;
         live = Set.copyOf(latest.keySet());
         return true;
     }

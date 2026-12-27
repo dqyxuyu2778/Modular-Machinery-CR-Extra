@@ -31,6 +31,7 @@ public final class PatternExpansion {
   bus.addListener(PatternExpansion::capabilities);
   var events = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
   events.addListener(BufferedPatternQueue::afterServerTick);
+  events.addListener(net.neoforged.bus.api.EventPriority.LOWEST, RefundCarrier::onDrops);
   events.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent event) -> {
    if(event.getPlayer()==null)BufferedPatternQueue.reloaded();
   });

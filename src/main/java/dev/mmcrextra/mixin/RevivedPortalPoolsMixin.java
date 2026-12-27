@@ -14,7 +14,8 @@ import velrondevs.botania.common.block.block_entity.AlfheimPortalBlockEntity;
 @Mixin(value = AlfheimPortalBlockEntity.class, remap = false)
 abstract class RevivedPortalPoolsMixin {
     @Shadow private boolean closeNow;
-    @Inject(method="commonTick",at=@At("TAIL"))
+    // The OFF branch resets ticksOpen and returns before the final return instruction.
+    @Inject(method="commonTick",at=@At("RETURN"))
     private static void mmcrExtra$observe(Level level,BlockPos pos,net.minecraft.world.level.block.state.BlockState state,
             AlfheimPortalBlockEntity core,org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
         dev.mmcrextra.botania.PortalIndex.observe(level,pos,core);

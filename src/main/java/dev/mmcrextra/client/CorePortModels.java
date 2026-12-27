@@ -1,6 +1,8 @@
 package dev.mmcrextra.client;
 
 import cn.howxu.mmcr.api.machine.MachineAppearanceSpec;
+import cn.howxu.mmcr.internal.block.IOPortBlock;
+import dev.mmcrextra.Integrations;
 import cn.howxu.mmcr.client.model.*;
 import com.google.common.collect.ImmutableList;
 import dev.mmcrextra.MMCRExtra;
@@ -11,12 +13,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import java.util.EnumSet;
-import java.util.IdentityHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 
 public final class CorePortModels {
-    private static final Map<Block, RuntimeBlockModelDefinition> CACHE = new IdentityHashMap<>();
+    private static final Map<Block, RuntimeBlockModelDefinition> CACHE = new ConcurrentHashMap<>();
+
+    // Do not resolve the AE2 port class until the optional dependency is present.
+    private static final boolean PATTERNS = Integrations.has("ae2");
+
+    public static RuntimeBlockModelDefinition missing(IOPortBlock port) {
+        if (port instanceof CorePortBlock extra) return definition(extra);
+        return PATTERNS ? ExtraPatternModels.match(port) : null;
+    }
 
     public static RuntimeBlockModelDefinition definition(CorePortBlock block) {
         return CACHE.computeIfAbsent(block, b -> {

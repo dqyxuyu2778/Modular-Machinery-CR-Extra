@@ -11,12 +11,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import java.util.EnumSet;
-import java.util.IdentityHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 
 public final class ExtraPatternModels {
-    private static final Map<Block, RuntimeBlockModelDefinition> CACHE = new IdentityHashMap<>();
+    private static final Map<Block, RuntimeBlockModelDefinition> CACHE = new ConcurrentHashMap<>();
+
+    static RuntimeBlockModelDefinition match(Block block) {
+        return block instanceof ExtraPatternBlock pattern ? definition(pattern) : null;
+    }
 
     public static RuntimeBlockModelDefinition definition(ExtraPatternBlock block) {
         return CACHE.computeIfAbsent(block, b -> {
