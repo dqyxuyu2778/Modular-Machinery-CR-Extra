@@ -16,10 +16,13 @@ public final class CorePortCapability implements CoreResourceAccess, Availabilit
     }
 
     public final CorePortEntity port;
+    // Identity-only view. A planning worker must not resolve the owning block entity.
+    public final dev.mmcrextra.integration.apotheosis.ApotheosisStats.Probe enchanting;
     private final CapabilityView view;
 
     public CorePortCapability(CorePortEntity port) {
         this.port = port;
+        this.enchanting = port.enchanting;
         this.view = CapabilityFactories.view(port.portKind.capabilityType(),
                 CapabilityDirections.of(port.ioType()), Set.of(AvailabilityFacet.class));
     }

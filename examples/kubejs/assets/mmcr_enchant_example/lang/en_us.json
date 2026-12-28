@@ -1,0 +1,5 @@
+{
+  "machine.mmcr_extra.entropy_example": "Entropy Demonstrator",
+  "block.mmcr.entropy_example_controller": "Entropy Demonstrator",
+  "recipe_pool.mmcr_extra.entropy_example": "Entropy Demonstrator"
+}

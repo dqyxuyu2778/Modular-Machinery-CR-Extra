@@ -17,6 +17,10 @@ public final class OptionalMixins implements IMixinConfigPlugin {
   case "RevivedBridgeMixin","RevivedClientMixin","RevivedPortalPoolsMixin","PortalRuntimeMixin"->revived();
   case "RevivedPortalLineMixin","RevivedManaIconMixin"->revived()&&has("jei");
   case "RevivedPortalScriptMixin"->revived()&&has("kubejs");
+  case "InfuserBlockEntityMixin","InfusingRecipeMixin","InfusingCategoryMixin" ->
+      (!name.equals("InfusingCategoryMixin") || has("jei")) && has("apothic_enchanting")
+      && has("create") && has("create_dragons_plus") && has("create_enchantment_industry");
+  case "LdControllerMixin"->has("ldlib2");
   case "PatternPagesMixin","PatternPageScreenMixin","PatternRefundTooltipMixin","ExtraSlotPositionAccessor","ExtraPatternTypeMixin","ExtraPatternMenuMixin","BufferedCraftingMixin","BufferedPatternEntityMixin","BufferedReturnMixin","CoreInventoryFilterAccessor","CoreInterfaceMenuPolicyMixin"->has("ae2");
   case "CorePatternEssentiaSupportMixin","CoreNativeUpgradePanelMixin"->has("ae2")&&has("thaumaturge")&&has("thaumicenergistics_ce");
   case "SpellStartGateMixin"->has("irons_spellbooks");

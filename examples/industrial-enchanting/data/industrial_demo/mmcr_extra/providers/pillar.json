@@ -1,0 +1,9 @@
+{
+  "block": "minecraft:quartz_pillar",
+  "state": {
+    "axis": "y"
+  },
+  "stats": {
+    "industrial_demo:resonance": 2.5
+  }
+}

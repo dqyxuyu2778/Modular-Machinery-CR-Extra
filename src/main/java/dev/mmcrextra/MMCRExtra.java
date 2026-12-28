@@ -25,6 +25,11 @@ public final class MMCRExtra {
  public static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,MOD_ID);
  public MMCRExtra(IEventBus bus){
   MissionContent.register(bus);
+  if (Integrations.has("apothic_enchanting")) {
+   dev.mmcrextra.api.enchant.IndustrialEnchanting.register(bus);
+   if (Integrations.has("create", "create_dragons_plus", "create_enchantment_industry"))
+    dev.mmcrextra.integration.cei.InfusionEnvironment.register(bus);
+  }
   net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent event) -> {
    if (event.getPlayer() == null) dev.mmcrextra.integration.CorePortEntity.invalidateReadings();
   });

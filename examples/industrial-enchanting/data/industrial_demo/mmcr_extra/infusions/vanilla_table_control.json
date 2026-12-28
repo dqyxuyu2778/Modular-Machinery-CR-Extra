@@ -1,0 +1,7 @@
+{
+  "requirements": {
+    "apothic_enchanting:quanta": {
+      "min": 10
+    }
+  }
+}

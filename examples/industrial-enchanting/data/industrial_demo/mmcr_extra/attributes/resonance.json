@@ -1,0 +1,10 @@
+{
+  "min": -100,
+  "max": 100,
+  "default": 0,
+  "color": "#54CFC3",
+  "translation_key": "attribute.industrial_demo.resonance",
+  "unit": "%",
+  "precision": 1,
+  "order": 20
+}

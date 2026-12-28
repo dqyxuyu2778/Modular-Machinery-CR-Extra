@@ -1,0 +1,12 @@
+{
+  "mmcr_extra.enchant.eterna": "位阶",
+  "mmcr_extra.enchant.quanta": "量子化",
+  "mmcr_extra.enchant.arcana": "阿卡纳",
+  "mmcr_extra.enchant.unsupported": "不支持",
+  "mmcr_extra.enchant.satisfied": "已满足（当前 %s）",
+  "mmcr_extra.enchant.below": "低于要求（当前 %s）",
+  "mmcr_extra.enchant.above": "高于要求（当前 %s）",
+  "mmcr_extra.enchant.industrial_conditions": "工业灌注条件",
+  "mmcr_extra.enchant.industrial_page": "第 %s/%s 页",
+  "mmcr_extra.enchant.dynamic": "贡献随方块状态变化"
+}

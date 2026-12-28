@@ -1,0 +1,8 @@
+{
+  "priority": 5,
+  "block": "mmcr_extra:mmcr_apotheosis_sensor",
+  "mode": "BLACKLIST",
+  "attributes": [
+    "industrial_demo:resonance"
+  ]
+}

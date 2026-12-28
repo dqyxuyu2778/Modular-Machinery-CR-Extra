@@ -1,0 +1,9 @@
+{
+  "recipe": "industrial_demo:upper",
+  "requirements": {
+    "apothic_enchanting:quanta": {
+      "min": 20,
+      "max": 30
+    }
+  }
+}

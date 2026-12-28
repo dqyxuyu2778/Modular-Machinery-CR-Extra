@@ -4,6 +4,7 @@ import cn.howxu.mmcr.api.capability.MachineCapability;
 import cn.howxu.mmcr.api.capability.plan.CapabilityResult;
 import cn.howxu.mmcr.api.capability.plan.PlanningContext;
 import cn.howxu.mmcr.api.capability.status.BuiltinFailureReasons;
+import cn.howxu.mmcr.api.capability.status.ExecutionStatus;
 import cn.howxu.mmcr.api.recipe.requirement.MachineRequirement;
 import cn.howxu.mmcr.api.recipe.requirement.RequirementExecutionPolicy;
 import cn.howxu.mmcr.api.recipe.requirement.RequirementHandler;
@@ -93,10 +94,15 @@ public final class SensorPlan {
             return false;
         }
 
+        /** Allows a sensor to explain a rejected observation using the frame it just sampled. */
+        protected ExecutionStatus blocked(R condition, List<P> ports, PlanningContext context) {
+            return RequirementHandlerSupport.blocked(condition, context, BuiltinFailureReasons.MISSING_INPUT,
+                    failureDetails(condition));
+        }
+
         private CapabilityResult validate(R condition, List<P> ports, PlanningContext context, boolean start) {
             return passes(condition, ports, true, start ? context : null) ? CapabilityResult.successful()
-                    : CapabilityResult.failure(RequirementHandlerSupport.blocked(condition, context,
-                            BuiltinFailureReasons.MISSING_INPUT, failureDetails(condition)));
+                    : CapabilityResult.failure(blocked(condition, ports, context));
         }
 
         @Override public final CapabilityResult checkStart(R condition, List<MachineCapability> ports, PlanningContext context) {
@@ -106,8 +112,8 @@ public final class SensorPlan {
 
         @Override public RequirementPlan plan(R condition, List<MachineCapability> capabilities, PlanningContext context) {
             var ports = sensors(capabilities);
-            if (!passes(condition, ports, false, null)) return RequirementHandlerSupport.blockedPlan(
-                    condition, context, BuiltinFailureReasons.MISSING_INPUT, failureDetails(condition));
+            if (!passes(condition, ports, false, null)) return new RequirementPlan(
+                    context.requirementIndex(), 0L, List.of(), blocked(condition, ports, context));
             return deferred(context, new InputValidationOperation(() -> validate(condition, ports, context, false)));
         }
     }

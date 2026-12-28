@@ -1,0 +1,9 @@
+{
+  "blocks": [
+    "minecraft:packed_ice",
+    "minecraft:blue_ice"
+  ],
+  "stats": {
+    "industrial_demo:resonance": -5
+  }
+}

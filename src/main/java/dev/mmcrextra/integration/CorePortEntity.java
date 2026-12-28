@@ -15,14 +15,17 @@ import cn.howxu.mmcr.api.capability.facet.AvailabilityFacet.Fact;
 public class CorePortEntity extends IOPortBlockEntity {
  public final CorePortKind portKind;
  private final CapabilitySnapshot snapshot;
+ public final dev.mmcrextra.integration.apotheosis.ApotheosisStats.Probe enchanting;
  public static final int MARK_SLOTS=9;
  private final Map<ResourceLocation,Integer> slots=new HashMap<>();
  private Set<ResourceLocation> biomes=Set.of();
  protected double radiation;
  private int ticks;
  public SpellControl casting=SpellControl.NONE;
- public CorePortEntity(BlockPos p,BlockState s,CorePortKind kind){super(MissionContent.PORT_ENTITIES.get(kind).get(),p,s);portKind=kind;snapshot=new CapabilitySnapshot(List.of(new CorePortCapability(this)));}
- @Override public cn.howxu.mmcr.internal.multiblock.ComponentClaimPolicy claimPolicy(){return portKind==CorePortKind.APOTHEOSIS_SENSOR?cn.howxu.mmcr.internal.multiblock.ComponentClaimPolicy.EXCLUSIVE:super.claimPolicy();}
+ public CorePortEntity(BlockPos p,BlockState s,CorePortKind kind){super(MissionContent.PORT_ENTITIES.get(kind).get(),p,s);portKind=kind;
+  enchanting=kind.enchantingSensor()?new dev.mmcrextra.integration.apotheosis.ApotheosisStats.Probe(this):null;
+  snapshot=new CapabilitySnapshot(List.of(new CorePortCapability(this)));}
+ @Override public cn.howxu.mmcr.internal.multiblock.ComponentClaimPolicy claimPolicy(){return portKind.enchantingSensor()?cn.howxu.mmcr.internal.multiblock.ComponentClaimPolicy.EXCLUSIVE:super.claimPolicy();}
  @Override public boolean supportsInputIsolation(){return portKind!=CorePortKind.LUMEN_INPUT&&!portKind.output&&(portKind.family().equals("essentia")||portKind.family().equals("lumen"));}
  @Override public IOType ioType(){return portKind.ioType();}
  @Override public CorePortKind kind(){return portKind;}
@@ -88,7 +91,7 @@ public class CorePortEntity extends IOPortBlockEntity {
    if (before > 0 && casting.remaining() == 0) signalChanged();
   }
   switch (portKind) {
-   case BIOME_SENSOR, RADIATION_SENSOR, SPIRITUS_INPUT, APOTHEOSIS_SENSOR, SOUL_ENERGY_INPUT -> {
+   case BIOME_SENSOR, RADIATION_SENSOR, SPIRITUS_INPUT, APOTHEOSIS_SENSOR, ENTROPY_SENSOR, SOUL_ENERGY_INPUT -> {
     if (ticks++ % 20 == 0) refreshSensors();
    }
    default -> {} // Storage listeners and the grid already report real changes.

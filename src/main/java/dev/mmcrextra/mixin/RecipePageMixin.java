@@ -4,6 +4,7 @@ import cn.howxu.mmcr.compat.jei.MachineRecipeCategory;
 import cn.howxu.mmcr.compat.jei.MachineRecipeDisplay;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.mmcrextra.api.client.jei.RecipePages;
+import dev.mmcrextra.integration.client.jei.ExtraRecipeMetadata;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IScalableDrawable;
@@ -35,7 +36,7 @@ abstract class RecipePageMixin {
     @ModifyReturnValue(method = "getHeight()I", at = @At("RETURN"))
     private int extra$pageHeight(int original) {
         var layout = RecipePages.layout(poolId);
-        return layout == null ? original : layout.height(original);
+        return layout == null ? ExtraRecipeMetadata.fitIndustrialHeight(poolId, original) : layout.height(original);
     }
 
     @ModifyReturnValue(method = "pageBackground()Lmezz/jei/api/gui/drawable/IScalableDrawable;", at = @At("RETURN"))
@@ -59,11 +60,15 @@ abstract class RecipePageMixin {
             at = @At("HEAD"), cancellable = true, require = 1, allow = 1)
     private void extra$createRecipeExtras(IRecipeExtrasBuilder builder, MachineRecipeDisplay display, IFocusGroup focuses, CallbackInfo ci) {
         var page = RecipePages.page(poolId, display.recipeId());
-        if (page == null) return;
-        int width = getWidth(), height = getHeight();
-        if (!page.matches(poolId, display, width, height)) return;
-        page.createRecipeExtras(builder, display, focuses, width, height);
-        ci.cancel();
+        if (page != null) {
+            int width = getWidth(), height = getHeight();
+            if (page.matches(poolId, display, width, height)) {
+                page.createRecipeExtras(builder, display, focuses, width, height);
+                ci.cancel();
+                return;
+            }
+        }
+        ExtraRecipeMetadata.compactExtras(builder, display);
     }
 
     @Inject(method = "draw(Lcn/howxu/mmcr/compat/jei/MachineRecipeDisplay;Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;Lnet/minecraft/client/gui/GuiGraphics;DD)V",

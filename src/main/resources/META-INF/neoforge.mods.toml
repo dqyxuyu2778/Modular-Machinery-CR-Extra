@@ -1,9 +1,9 @@
 modLoader="javafml"
 loaderVersion="[4,)"
-license="All Rights Reserved"
+license="GPL-3.0-only"
 [[mods]]
 modId="mmcr_extra"
-version="0.1.25-dev"
+version="0.1.28-dev"
 displayName="Modular Machinery CR Extra"
 description="Optional native integrations and additional hatches for Modular Machinery CR. Independent of EOTP_core."
 [[mixins]]
@@ -157,3 +157,10 @@ type="optional"
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.mmcr_extra]]
+modId="ldlib2"
+type="optional"
+versionRange="[2.2.44,)"
+ordering="AFTER"
+side="CLIENT"

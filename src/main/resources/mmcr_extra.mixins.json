@@ -4,6 +4,8 @@
   "package": "dev.mmcrextra.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "cei.InfuserBlockEntityMixin",
+    "cei.InfusingRecipeMixin",
     "SpellStartGateMixin",
     "CoreInventoryFilterAccessor",
     "CoreInterfaceMenuPolicyMixin",
@@ -42,11 +44,13 @@
     "defaultRequire": 1
   },
   "client": [
+    "cei.InfusingCategoryMixin",
     "CorePortModelMixin",
     "CoreNativeUpgradePanelMixin",
     "ExtraMetadataRecipePresentationMixin",
     "AuraFixedTooltipMixin",
     "ExtraMetadataRecipeLayoutMixin",
+    "LdControllerMixin",
     "RecipePageMixin",
     "RecipeDisplayProjectionMixin",
     "ExtraSlotPositionAccessor",

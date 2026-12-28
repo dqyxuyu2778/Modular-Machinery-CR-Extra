@@ -20,3 +20,6 @@
 
 # Local rolling diagnostics; publish curated reports under docs instead.
 /TEST_STATUS.md
+
+# Local audits, decompilations, artwork drafts and rollback archives.
+/development/

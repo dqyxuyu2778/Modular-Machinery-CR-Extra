@@ -1,0 +1,12 @@
+{
+  "mmcr_extra.enchant.eterna": "Eterna",
+  "mmcr_extra.enchant.quanta": "Quanta",
+  "mmcr_extra.enchant.arcana": "Arcana",
+  "mmcr_extra.enchant.unsupported": "Unsupported",
+  "mmcr_extra.enchant.satisfied": "Met (current %s)",
+  "mmcr_extra.enchant.below": "Too low (current %s)",
+  "mmcr_extra.enchant.above": "Too high (current %s)",
+  "mmcr_extra.enchant.industrial_conditions": "Industrial infusion requirements",
+  "mmcr_extra.enchant.industrial_page": "Page %s/%s",
+  "mmcr_extra.enchant.dynamic": "Varies with block state"
+}

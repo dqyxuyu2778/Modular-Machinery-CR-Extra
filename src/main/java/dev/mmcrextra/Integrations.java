@@ -20,7 +20,7 @@ public final class Integrations {
   case RADIATION_SENSOR->has("nuclearcraftneohaul");
   case SPELL_OUTPUT,CONTINUOUS_SPELL_OUTPUT->has("irons_spellbooks");
   case SPIRITUS_INPUT->has("neovitae");
-  case APOTHEOSIS_SENSOR->has("apothic_enchanting");
+  case APOTHEOSIS_SENSOR,ENTROPY_SENSOR->has("apothic_enchanting");
  };}
  public static boolean family(String name){return java.util.Arrays.stream(CorePortKind.values()).anyMatch(k->k.family().equals(name)&&enabled(k));}
  public static CorePortEntity create(net.minecraft.core.BlockPos p,net.minecraft.world.level.block.state.BlockState s,CorePortKind k){
@@ -43,7 +43,7 @@ public final class Integrations {
    case RADIATION_SENSOR->dev.mmcrextra.integration.optional.RadiationPortFactory.create(p,s,k);
    case SPELL_OUTPUT,CONTINUOUS_SPELL_OUTPUT->dev.mmcrextra.integration.optional.SpellPortFactory.create(p,s,k);
    case SPIRITUS_INPUT->dev.mmcrextra.integration.optional.SpiritusPortFactory.create(p,s,k);
-   case APOTHEOSIS_SENSOR->dev.mmcrextra.integration.optional.ApotheosisPortFactory.create(p,s,k);
+   case APOTHEOSIS_SENSOR,ENTROPY_SENSOR->dev.mmcrextra.integration.optional.ApotheosisPortFactory.create(p,s,k);
    default->new CorePortEntity(p,s,k);
   };
  }

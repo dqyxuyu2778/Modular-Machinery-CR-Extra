@@ -23,11 +23,13 @@ public enum CorePortKind implements IOPortKind {
  APOTHEOSIS_SENSOR("apotheosis_sensor","apotheosis",false,false),
  OPTICAL_BEAM_INPUT("optical_beam_input","optical_beam",false,false),
  ANVIL_GRID_INPUT("anvil_grid_input","anvil_grid",false,false),
- VIS_INPUT("vis_input","vis",false,false), FLUX_INPUT("flux_input","flux",false,false);
+ VIS_INPUT("vis_input","vis",false,false), FLUX_INPUT("flux_input","flux",false,false),
+ ENTROPY_SENSOR("entropy_sensor","apotheosis",false,false);
  private final String name,family;public final boolean me,output;
  CorePortKind(String name,String family,boolean output,boolean me){this.name=name;this.family=family;this.output=output;this.me=me;}
  @Override public String id(){return "mmcr_"+name;}
  public String family(){return family;}
+ public boolean enchantingSensor(){return this==APOTHEOSIS_SENSOR||this==ENTROPY_SENSOR;}
  public boolean worldSensor(){return this==WEATHER_SENSOR||this==DIMENSION_SENSOR||this==MOON_PHASE_SENSOR||this==TIME_SENSOR;}
  public boolean nativeNamespace(){return this==VIS_INPUT||this==FLUX_INPUT||this==ANVIL_GRID_INPUT||this==OPTICAL_BEAM_INPUT||this==DRAGON_BREATH_INPUT||this==BATCH_PROCESSING||this==SOUL_ENERGY_INPUT||this==METEOR_OUTPUT||worldSensor()||this==LUMEN_INPUT||this==ELEMENT_INPUT||this==EMBER_INPUT;}
  public net.minecraft.resources.ResourceLocation resourceId(){return nativeNamespace()?MMCRExtra.extraId(id()):MMCRExtra.id(id());}

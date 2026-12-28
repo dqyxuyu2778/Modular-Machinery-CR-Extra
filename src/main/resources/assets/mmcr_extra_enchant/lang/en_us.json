@@ -1,0 +1,13 @@
+{
+  "block.mmcr_extra.mmcr_entropy_sensor": "Entropy Sensor Hatch",
+  "failure.mmcr_extra.enchant.missing": "Missing enchanting sensor",
+  "failure.mmcr_extra.enchant.unsupported": "Unsupported enchanting stat",
+  "failure.mmcr_extra.enchant.low": "Enchanting stat below minimum",
+  "failure.mmcr_extra.enchant.high": "Enchanting stat above maximum",
+  "failure.mmcr_extra.enchant.invalid": "Enchanting environment not ready",
+  "gui.mmcr_extra.enchant.page": "Page %s / %s",
+  "gui.mmcr_extra.enchant.last_check": "Last check",
+  "gui.mmcr_extra.enchant.attributes": "Machine attributes",
+  "gui.mmcr_extra.enchant.requirements": "Enchanting requirements",
+  "gui.mmcr_extra.enchant.scroll": "Scroll for details %s/%s"
+}

@@ -1,10 +1,23 @@
 # Modular Machinery CR Extra
 
-当前版本 **0.1.25-dev**。Minecraft 1.21.1 / NeoForge 21.1.265。独立的 Modular Machinery CR 附属，mod ID：`mmcr_extra`，Java 包：`dev.mmcrextra`。不依赖 EOTP_core。
+**0.1.28-dev** · Minecraft 1.21.1 · NeoForge 21.1.265 · Java 21 · [GPL-3.0-only](LICENSE)
+
+Modular Machinery CR 的独立附属，提供联动舱室、机器扩展接口和配方展示。模组 ID 为 `mmcr_extra`，Java 包为 `dev.mmcrextra`。
 
 ## 安装
 
-安装 MMCR 0.2.6+dev-9b20979ad 和本模组。JEI、Jade 与各联动均可选。本次整包配套版本为 EOTP_core 0.0.262-dev、Applied Effect 0.1.2、AE2 19.2.19。保留 0.1.12 的 mmcr_extra 物品、方块与需求标识。请同时替换依赖旧版 MMCR 的扩展。
+安装 MMCR `0.2.6+dev-9b20979ad` 和本模组。Extra 可以独立于 EOTP Core 运行。JEI、Jade 和各联动模组在运行时按需安装。更新已有世界前请备份存档，并确认同一实例中只保留一个 Extra 版本。
+
+## 许可证
+
+本项目的原创代码和资源采用 [GNU GPL 第 3 版](LICENSE)，仅限此版本（SPDX `GPL-3.0-only`）。第三方组件保留各自的许可，详见[第三方声明](THIRD_PARTY_NOTICES.md)。
+
+## 0.1.28-dev 工业附魔与界面
+
+- [工业附魔环境属性](docs/industrial-enchanting.md)支持用数据包定义属性、贡献来源和接收规则。自定义属性的 JEI 条使用定义中的 `color` 色号。
+- [神化传感仓与熵传感仓](docs/mmcr-enchant-sensors.md)支持按属性区间检查非消耗条件。通用[数据包示例](examples/industrial-enchanting/README.md)可独立测试。熵的具体定义由 EOTP Core 或提供等价定义的数据包提供。
+- Create 附魔工业的灌注机只使用位阶、量子化、阿卡纳。JEI 采用神化属性条，悬停显示配方区间。
+- [LDLib2 客户端接口](docs/mmcr-jei-pages.md#ldlib2-可选界面)可以接入控制器和 JEI 自定义页面。
 
 ### 0.1.25-dev 扩展接口
 
@@ -39,7 +52,7 @@
 | 辐射传感接口 | NuclearCraft Neohaul |
 | 法术释放、持续法术释放仓 | Iron’s Spells ’n Spellbooks |
 | 灵质输入仓 | Neo Vitae |
-| 神化传感接口 | Apothic Enchanting |
+| 神化传感接口、熵传感仓 | Apothic Enchanting |
 
 各原模组自身的前置也必须安装。未满足依赖的舱室不注册。发行 JAR 不注册示例机器或示例配方；可选的 5×5×5 示例在 [examples](examples/README.md) 中，由 KubeJS 独立注册。
 
@@ -47,13 +60,21 @@
 
 ME 输入沿用 AE InterfaceLogic、MMCR 的九槽界面和 AE 库存量编辑；标记后才拉取。普通舱室没有 JEI 标记槽。ME 在线提示复用 AE 原生提供器且去重，普通舱室没有在线或多方块组成提示。群系、辐射、神化、天气、维度、月相、时间条件参与 MMCR 原生启动检查，未满足时不接受样板发配；运行中的条件检查与原生耗时保留。条件条目只显示在配方 JEI 中，不进入搜索或 AE 样板材料。
 
-灵质直接读取并消耗 Neo Vitae 的区块存储。神化数据从已形成结构的实际方块读取原生附魔数据，先累计正负值，再限制在 0～100，保留一位小数。
+灵质直接读取并消耗 Neo Vitae 的区块存储。神化传感仓从已成型结构的实际方块读取数据。原生三项按既有规则累计正负值，限制在 0～100 并保留一位小数。自定义属性使用定义与接收规则指定的范围和显示精度。
 
 ## 开发与验证
 
-原模组 JAR 只作只读依赖。使用 Java 21 和本仓库的 Gradle Wrapper，按上面的参数指定编译依赖目录。构建时该目录需恰好有一个匹配 `*appliedenergistics2-*.jar` 的 AE2 运行文件，避免放入源码包或其他版本。AE2 在游戏中仍为可选联动。
+使用 JDK 21 和仓库内的 Gradle Wrapper。原模组 JAR 由开发者在本地提供，完整编译所需的联动依赖见 [build.gradle](build.gradle)。例如在包含所需编译依赖的 `mods` 目录旁执行以下命令（Windows 使用 `gradlew.bat`）。
 
-使用 `./gradlew test build` 运行测试和构建。临时测试模组与世界应放在隔离目录，不能打入发行 JAR。
+```sh
+./gradlew test build -PmodsDir=/path/to/mods -PelementalcraftJar=/path/to/elementalcraft.jar
+```
+
+- 也可以用环境变量 `MMCR_EXTRA_MODS_DIR` 指定依赖目录。配置阶段要求目录中的 LDLib2、AnvilCraft、Create、AE2 各有且只有一个匹配的运行 JAR。MMCR 也只能有一份匹配文件，或用 `-PmmcrJar` 单独指定。
+- 编译全部联动还需要对应的可选模组。包括 Create Optical、Create Enchantment Industry、Create Dragons Plus、Botania Revived、冰火 EOTP 分支及其前置等。可用 `-PiceAndFireJar` 指定冰火文件。ElementalCraft 已放在依赖目录时可省略其单独的参数。
+- 普通构建只在 `build/libs/` 生成模组与源码 JAR。不要把示例、集成测试模组、原模组 JAR 或世界放入发行包。
+
+下面的旧版记录保留当时的实现与测试说明。
 
 ## 0.1.1 神化展示更新
 

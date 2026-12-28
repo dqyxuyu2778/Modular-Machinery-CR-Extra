@@ -51,7 +51,7 @@ public final class SoulMeteorJei {
     public static void draw(MachineRecipeDisplay recipe, MachineRecipeLayout layout, GuiGraphics graphics) {
         var lines = lines(recipe);
         int top = layout.informationTextY(recipe) - lines.size() * 10
-                - (ExtraRecipeMetadata.apotheosis(recipe) ? ApotheosisJei.HEIGHT : 0)
+                - (ExtraRecipeMetadata.apotheosis(recipe) ? ApotheosisJei.height(recipe) : 0)
                 - ExtraRecipeMetadata.radiationHeight(recipe) - ExtraRecipeMetadata.emberHeight(recipe);
         for (int i = 0; i < lines.size(); i++) {
             graphics.pose().pushPose();

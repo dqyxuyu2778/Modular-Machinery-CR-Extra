@@ -6,11 +6,51 @@ import cn.howxu.mmcr.api.recipe.requirement.MachineRequirement;
 import dev.mmcrextra.integration.optional.RadiationPresentation;
 import net.minecraft.network.chat.Component;
 import java.util.*;
+import java.lang.ref.WeakReference;
+import cn.howxu.mmcr.api.recipe.MachineRecipeCatalog;
+import cn.howxu.mmcr.api.recipe.RecipeRegistry;
+import dev.mmcrextra.integration.apotheosis.ApotheosisRequirement;
+import net.minecraft.resources.ResourceLocation;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import net.minecraft.client.gui.GuiGraphics;
 /** Optional recipe metadata only. Native MMCR owns duration and pagination. */
 public final class ExtraRecipeMetadata implements RecipeDetails {
  @Override public int order() { return 60; }
+
+ // A JEI category has one size for every recipe in its pool. Inspect a pool only when
+ // the stock BIG canvas cannot fit, and only once per immutable MMCR catalogue.
+ private record Measurement(WeakReference<MachineRecipeCatalog> catalog, boolean extended) {}
+ private static final Map<ResourceLocation, Measurement> measurements =
+         Collections.synchronizedMap(new WeakHashMap<>());
+
+ public static int fitIndustrialHeight(ResourceLocation pool, int requested) {
+  if (pool == null || requested <= 110) return requested;
+  var mc = net.minecraft.client.Minecraft.getInstance();
+  if (mc == null || mc.getWindow() == null) return requested;
+  int fitted = industrialHeight(requested, mc.getWindow().getGuiScaledHeight());
+  if (fitted == requested || FixedRecipeLayout.forPool(pool) != null || !Integrations.has("apothic_enchanting")) return requested;
+  var catalog = RecipeRegistry.catalogForPool(pool);
+  if (catalog == null || catalog.recipes().isEmpty()) return requested;
+  var last = measurements.get(pool);
+  if (last == null || last.catalog().get() != catalog) {
+   last = new Measurement(new WeakReference<>(catalog), hasIndustrialRequirements(catalog));
+   measurements.put(pool, last);
+  }
+  return last.extended() ? fitted : requested;
+ }
+
+ static int industrialHeight(int requested, int scaledHeight) {
+  // Reserve JEI tabs, title, navigation, borders and room for a centered search bar.
+  return Math.min(requested, Math.max(116, scaledHeight - 124));
+ }
+
+ private static boolean hasIndustrialRequirements(MachineRecipeCatalog catalog) {
+  for (var recipe : catalog.recipes())
+   for (var requirement : recipe.requirements())
+    if (requirement instanceof ApotheosisRequirement a && a.stat() == null) return true;
+  return false;
+ }
 
  // 0.2.6 calls this provider before it falls back to an ingredient slot.
  @Override public boolean handles(MachineRequirement requirement) {
@@ -43,7 +83,7 @@ public final class ExtraRecipeMetadata implements RecipeDetails {
   if (lumen(r)) LumenJei.compact(r, extra);
   if (spiritus(r)) SpiritusJei.compact(r, extra);
   for (Component label : SoulMeteorJei.lines(r)) extra.add(text(label));
-  if (apotheosis(r)) ApotheosisJei.compact(r, extra);
+  if (apotheosis(r)) ApotheosisJei.compact(r, extra, fixed.textRows() - 1 - rows.size());
   if (radiation(r)) {
    var bounds = RadiationJei.range(r);
    extra.add(text(RadiationPresentation.range(bounds[0], bounds[1])));
@@ -62,6 +102,11 @@ public final class ExtraRecipeMetadata implements RecipeDetails {
    rows.add(overflow(extra.get(free - 1), extra.subList(free, extra.size())));
   }
  }
+ public static void compactExtras(IRecipeExtrasBuilder builder, MachineRecipeDisplay display) {
+  var fixed = FixedRecipeLayout.forPool(display.recipePoolId());
+  if (fixed != null && apotheosis(display)) ApotheosisJei.compactExtras(builder, display, fixed);
+ }
+
  private static Row text(Component label) { return new Row(label, null, List.of(label)); }
  private static Row overflow(Row first, List<Row> rest) {
   var info = new ArrayList<>(first.tooltip());
@@ -80,7 +125,7 @@ public final class ExtraRecipeMetadata implements RecipeDetails {
  public static int biomeHeight(MachineRecipeDisplay r){return SensorConditionsJei.height(r);}
  public static int lumenHeight(MachineRecipeDisplay r){return Integrations.has("astralsorcery") ? LumenJei.height(r) : 0;}
  public static int radiationHeight(MachineRecipeDisplay r){return radiation(r)?10:0;}
- public static int height(MachineRecipeDisplay r){return biomeHeight(r)+lumenHeight(r)+(spiritus(r)?SpiritusJei.HEIGHT:0)+(apotheosis(r)?ApotheosisJei.HEIGHT:0)+radiationHeight(r)+emberHeight(r)+SoulMeteorJei.height(r);}
+ public static int height(MachineRecipeDisplay r){return biomeHeight(r)+lumenHeight(r)+(spiritus(r)?SpiritusJei.HEIGHT:0)+(apotheosis(r)?ApotheosisJei.height(r):0)+radiationHeight(r)+emberHeight(r)+SoulMeteorJei.height(r);}
  public static void rows(MachineRecipeDisplay r, List<Integer> rows) {
   int sensors = biomeHeight(r);
   for (int h = 0; h < sensors; h += 10) rows.add(10);
@@ -89,7 +134,7 @@ public final class ExtraRecipeMetadata implements RecipeDetails {
   if (spiritus(r)) rows.add(SpiritusJei.HEIGHT);
   int labels = SoulMeteorJei.height(r);
   for (int h = 0; h < labels; h += 10) rows.add(10);
-  if (apotheosis(r)) rows.add(ApotheosisJei.HEIGHT);
+  if (apotheosis(r)) ApotheosisJei.rows(r, rows);
   if (radiation(r)) rows.add(10);
   if (emberHeight(r) > 0) rows.add(10);
  }

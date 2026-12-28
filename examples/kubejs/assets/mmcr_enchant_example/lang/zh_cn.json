@@ -1,0 +1,5 @@
+{
+  "machine.mmcr_extra.entropy_example": "熵测定示例机",
+  "block.mmcr.entropy_example_controller": "熵测定示例机",
+  "recipe_pool.mmcr_extra.entropy_example": "熵测定示例机"
+}

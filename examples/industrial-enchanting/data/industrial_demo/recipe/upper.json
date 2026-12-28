@@ -1,0 +1,19 @@
+{
+  "type": "create_enchantment_industry:infusing",
+  "ingredients": [
+    {
+      "item": "minecraft:white_dye"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:cyan_dye",
+      "count": 1
+    }
+  ],
+  "stats": {
+    "eterna": 2,
+    "quanta": 0,
+    "arcana": 0
+  }
+}

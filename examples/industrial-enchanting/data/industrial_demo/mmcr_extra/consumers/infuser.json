@@ -1,0 +1,10 @@
+{
+  "priority": 10,
+  "block": "create_enchantment_industry:infuser",
+  "mode": "WHITELIST",
+  "attributes": [
+    "apothic_enchanting:eterna",
+    "apothic_enchanting:quanta",
+    "apothic_enchanting:arcana"
+  ]
+}

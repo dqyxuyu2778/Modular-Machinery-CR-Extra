@@ -1,6 +1,6 @@
 # MMCR JEI 自定义页面
 
-适用版本为 Minecraft 1.21.1、NeoForge 21.1.265、MMCR 0.2.6+dev-9b20979ad 和 JEI 19.64.0.455。JEI 保持可选。以下类型全部位于 `dev.mmcrextra.api.client.jei`，仅从客户端 JEI 插件引用。
+适用版本为 Minecraft 1.21.1、NeoForge 21.1.265、MMCR 0.2.6+dev-9b20979ad 和 JEI 19.64.0.455。JEI 保持可选。基础 JEI 接口位于 `dev.mmcrextra.api.client.jei`，仅从客户端 JEI 插件引用。
 
 ## 先选上游接口
 
@@ -64,6 +64,14 @@ final class GrindPage implements RecipePage {
 - `RecipePageLayout.metadataTooltip` 在原生详情前按物理池调用。仅当指针命中这套布局自己占用的区域时返回 `true`，其余返回 `false` 让原生详情、魔力行及扩展仪表处理。它与完整自定义页面的 `getTooltip` 分开。
 - `projection` 仅在构建 JEI 展示副本前执行。必须返回相同 ID、相同配方池的非空配方，原登记配方保持不变。不能将世界效果或虚拟样品加入实际可转移物品。
 - 注册表仅存静态 ID 与无状态处理器。重载后使用传入的新配方、实时 GUI 缩放与当前数据映射。不得长期持有 Level、控制器、配方实例、玩家或构建器。
+
+## LDLib2 可选界面
+
+0.1.26-dev 新增 `dev.mmcrextra.api.client.ldlib2`。在物理客户端确认安装 LDLib2 2.2.44 或兼容版后才引用此包。JEI 未安装时仍可使用控制器接口。不要从通用注册类的字段、静态初始化器或服务端入口提前引用控件。
+
+1. 已有菜单的工厂屏幕可以在初始化时创建 `LdPanel(width, height)`。使用 `root().add(id, x, y, w, h, paint)` 布局，子节点相对父级定位，绘制坐标相对整块面板。按需调用 `onPress` 或 `shield`，普通装饰默认不截获输入。构建完后调用一次 `mount(screen)`。在容器原点绘制并传入屏幕鼠标坐标。界面重新初始化或关闭时调用 `close()`。背包和实际槽始终由原始菜单持有。
+2. 需要保留原生滚动面板的非工厂机器，在 MMCR 的 `RegisterControllerUisEvent` 回调中调用 `LdController.register(event, machineId)`。这是按机器 ID 选择加入的能力。上游屏幕为 final 且滚动绘制为 private，故保留单一客户端 `LdControllerMixin`，在 `MachineControllerScreen.renderLabels(GuiGraphics,int,int)` 头部仅接管已挂载面板。复用上游滚动方法，关闭由会话回调释放。未挂载时原样执行。
+3. 自定义配方页面在 JEI 和 LDLib2 同时存在时实现 `LdRecipePage`。沿用 `RecipePages` 的精确路由、回退和生命周期。在 `draw` 绘制底图，`setRecipe` 保留真实槽，在 `build` 向给定根元素添加透明前景。真实槽由 JEI 绘制和命中，前景通过 `IRecipeExtrasBuilder.addWidget` 随单次布局创建。不要在每帧注册新实例，也不要将菜单或配方缓存到全局。避免把不透明背景放到前景遮挡物品。
 
 ## 升级与验收
 

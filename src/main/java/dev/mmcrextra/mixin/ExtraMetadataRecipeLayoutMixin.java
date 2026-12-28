@@ -4,6 +4,7 @@ import cn.howxu.mmcr.compat.jei.JeiDisplayEntry;
 import cn.howxu.mmcr.compat.jei.MachineRecipeDisplay;
 import cn.howxu.mmcr.compat.jei.MachineRecipeLayout;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.mmcrextra.api.client.jei.RecipePages;
 import dev.mmcrextra.integration.client.jei.ExtraRecipeMetadata;
 import java.util.ArrayList;
@@ -33,6 +34,24 @@ public abstract class ExtraMetadataRecipeLayoutMixin {
     @ModifyReturnValue(method = "informationTextY", at = @At("RETURN"))
     private int extra$information(int original, MachineRecipeDisplay recipe) {
         return original + ExtraRecipeMetadata.height(recipe);
+    }
+
+    // Cap both the regular viewport and the environment branch before MMCR paginates
+    // whole rows. Custom layouts own their dimensions and transfer button coordinates.
+    @ModifyExpressionValue(method = "forDisplay(Lcn/howxu/mmcr/compat/jei/MachineRecipeDisplay;I)Lcn/howxu/mmcr/compat/jei/MachineRecipeLayout;",
+            at = @At(value = "INVOKE", target = "Lcn/howxu/mmcr/compat/jei/MachineRecipeLayout;categoryHeight(I)I"),
+            require = 2, allow = 2)
+    private static int extra$industrialHeight(int height, MachineRecipeDisplay recipe, int scale) {
+        var pool = recipe.recipePoolId();
+        return RecipePages.layout(pool) == null ? ExtraRecipeMetadata.fitIndustrialHeight(pool, height) : height;
+    }
+
+    @ModifyExpressionValue(method = "forDisplay(Lcn/howxu/mmcr/compat/jei/MachineRecipeDisplay;I)Lcn/howxu/mmcr/compat/jei/MachineRecipeLayout;",
+            at = @At(value = "INVOKE", target = "Lcn/howxu/mmcr/compat/jei/MachineRecipeLayout;transferButtonYForGuiScale(I)I"),
+            require = 1, allow = 1)
+    private static int extra$industrialTransferY(int y, MachineRecipeDisplay recipe, int scale) {
+        var pool = recipe.recipePoolId();
+        return RecipePages.layout(pool) == null ? ExtraRecipeMetadata.fitIndustrialHeight(pool, y + 15) - 15 : y;
     }
 
     @ModifyReturnValue(method = "forDisplay(Lcn/howxu/mmcr/compat/jei/MachineRecipeDisplay;I)Lcn/howxu/mmcr/compat/jei/MachineRecipeLayout;",

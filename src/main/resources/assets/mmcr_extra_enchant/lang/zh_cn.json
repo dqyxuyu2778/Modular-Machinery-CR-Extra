@@ -1,0 +1,13 @@
+{
+  "block.mmcr_extra.mmcr_entropy_sensor": "熵传感仓",
+  "failure.mmcr_extra.enchant.missing": "未找到对应的附魔属性传感仓",
+  "failure.mmcr_extra.enchant.unsupported": "传感仓不支持所需的附魔属性",
+  "failure.mmcr_extra.enchant.low": "附魔属性低于下限",
+  "failure.mmcr_extra.enchant.high": "附魔属性高于上限",
+  "failure.mmcr_extra.enchant.invalid": "附魔环境尚未就绪",
+  "gui.mmcr_extra.enchant.page": "第 %s / %s 页",
+  "gui.mmcr_extra.enchant.last_check": "末次检查",
+  "gui.mmcr_extra.enchant.attributes": "当前机械属性",
+  "gui.mmcr_extra.enchant.requirements": "附魔属性要求",
+  "gui.mmcr_extra.enchant.scroll": "滚轮翻页 %s/%s"
+}

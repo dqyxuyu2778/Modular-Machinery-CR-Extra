@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.1.25-dev'
+version = '0.1.28-dev'
 group = 'dev.mmcrextra'
 base { archivesName = 'Modular-Machinery-CR-Extra-1.21.1' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
@@ -12,6 +12,13 @@ neoForge {
     mods { mmcr_extra { sourceSet sourceSets.main } }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Distribute the same license and attribution with the mod and its sources.
+tasks.withType(Jar).configureEach {
+    from('LICENSE', 'THIRD_PARTY_NOTICES.md')
+    from('docs/licenses/MMCE-Complement-LICENSE.txt') { into 'docs/licenses' }
+}
+
 // Integration testing uses the installed production pack via tools/launch.ps1.
 // Do not add a reduced-mod development client as the acceptance environment.
 tasks.register('deployToPack', Copy) {
@@ -47,6 +54,12 @@ dependencies {
     else compileOnly fileTree(dir: integrationModsDir, include: ['iceandfire-eotp-*.jar'])
     compileOnly fileTree(dir: integrationModsDir, include: ['*uranus-*.jar', '*jupiter-*.jar'])
     compileOnly files(mmcrFile)
+    // Optional at runtime. LDLib2 exposes its nested layout types on the client API.
+    def ldlib = fileTree(dir: integrationModsDir, include: ['ldlib2-neoforge-*.jar']).singleFile
+    compileOnly files(ldlib)
+    compileOnly files(zipTree(ldlib).matching {
+        include 'META-INF/jarjar/yoga-*.jar', 'META-INF/jarjar/taffy-*.jar'
+    })
     // The pack's localized filename is mangled by the Windows JVM worker argument file.
     // Give the same bytes an ASCII path only for the offline test worker.
     def anvilBinary = fileTree(dir: integrationModsDir, include: ['*anvilcraft-neoforge-1.21.1-*.jar']).singleFile
@@ -60,7 +73,8 @@ dependencies {
     testRuntimeOnly files(zipTree(anvilBinary).matching { include 'META-INF/jarjar/anvillib-neoforge-*.jar' })
     def createParent = fileTree(dir: integrationModsDir, include: ['*create-1.21.1-*.jar']).singleFile
     compileOnly files(zipTree(createParent).matching { include 'META-INF/jarjar/ponder-*.jar', 'META-INF/jarjar/flywheel-*.jar', 'META-INF/jarjar/Registrate-*.jar' })
-    compileOnly fileTree(dir: integrationModsDir, include: ['*create_optical-*.jar','*create-1.21.1-*.jar'])
+    compileOnly fileTree(dir: integrationModsDir, include: ['*create_optical-*.jar','*create-1.21.1-*.jar',
+            '*create-enchantment-industry-*.jar','*CreateDragonsPlus-*.jar'])
     // Optional Revived backend. No Botania classes are bundled or required to load the mod.
     compileOnly fileTree(dir: integrationModsDir, include: ['Botania-Revived-1.21.1-*.jar'])
     testRuntimeOnly fileTree(dir: integrationModsDir, include: ['Botania-Revived-1.21.1-*.jar'])

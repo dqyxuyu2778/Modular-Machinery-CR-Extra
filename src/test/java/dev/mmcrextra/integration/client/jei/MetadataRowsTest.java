@@ -73,4 +73,15 @@ class MetadataRowsTest {
         check(display(List.of(time, moon, weather, dimension, weather, biome)),
                 List.of("biome", "weather", "dimension", "moon_phase", "time"), List.of(10, 10));
     }
+
+    @org.junit.jupiter.api.Test void industrialCanvasFitsWhileKeepingNativeRowsAndTransferOffset() {
+        org.junit.jupiter.api.Assertions.assertEquals(176, ExtraRecipeMetadata.industrialHeight(220, 300));
+        org.junit.jupiter.api.Assertions.assertEquals(280, ExtraRecipeMetadata.industrialHeight(280, 450));
+        for (int h = 240; h <= 720; h++) {
+            int canvas = ExtraRecipeMetadata.industrialHeight(220, h);
+            org.junit.jupiter.api.Assertions.assertTrue(canvas + 124 <= h);
+            org.junit.jupiter.api.Assertions.assertEquals(71, ExtraRecipeMetadata.industrialHeight(71, h));
+            org.junit.jupiter.api.Assertions.assertEquals(110, ExtraRecipeMetadata.industrialHeight(110, h));
+        }
+    }
 }
